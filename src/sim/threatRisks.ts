@@ -1,3 +1,7 @@
+import { unrestWithEvents } from './approval';
+import { stepTowards } from './arithmetic';
+import { balance } from './balance';
+import { expectationsIn } from './tiers';
 import { armyLoyaltyStatus } from './army';
 import {
   borderIncidentStatuses,
@@ -5,6 +9,7 @@ import {
   couldAnnounce,
   incidentChance,
   incidentHeadline,
+  incidentPushes,
   incidentWouldDo,
   type IncidentStatus,
 } from './borderIncidents';
@@ -88,26 +93,70 @@ function unrestWeighs(region: RegionState): boolean {
   return region.unrest !== 'calm' && region.armyLoyaltyEffects.unrest < 0;
 }
 
-// Only incidents in force on this course have hit approval. An announcement that
-// deterrence sees off must never be given as a reason for a coup.
+// Hold all other approval drivers fixed. Follow the difference made by one
+// incident in the combined events driver, even after its crossings reopen.
+function worsensUnrest(
+  start: GameState,
+  path: Path,
+  incident: IncidentStatus,
+  id: string,
+): boolean {
+  const fade = (value: number) =>
+    value + stepTowards(value, 0, balance.approval.adjustPermillePerQuarter);
+  const elapsed = quarterNumber(start.date) - quarterNumber(incident.begins);
+  let relief = 0;
+  if (elapsed > 0) {
+    // Before the forecast the game retains the combined events total only.
+    // Bound the remaining difference from below. Rounding towards zero can
+    // lose one extra unit when the two totals straddle zero.
+    relief = -incident.approvalPermille;
+    for (let age = 1; age < elapsed && relief > 0; age++) relief = Math.max(0, fade(relief) - 1);
+  }
+  let previous = start;
+  for (const game of [start, ...path.map((q) => q.state)]) {
+    const region = game.regions.find((r) => r.id === id);
+    const prior = previous.regions.find((r) => r.id === id);
+    if (!region || !prior) return false;
+    if (game !== start) {
+      const events = prior.approvalEffects.events;
+      relief = fade(events + relief) - fade(events);
+      const hit = incidentPushes(previous).find(
+        (push) => push.regionId === id && push.label === incident.headline,
+      );
+      if (hit) relief -= hit.permille;
+    }
+    if (
+      relief > 0 &&
+      region.unrest !== 'calm' &&
+      unrestWithEvents(
+        region,
+        region.approvalEffects.events + relief,
+        expectationsIn(game.tier, game.startingTier),
+      ) !== region.unrest
+    )
+      return true;
+    previous = game;
+  }
+  return false;
+}
+
 function unrestChain(start: GameState, path: Path): string {
   const first = path.findIndex((q) => q.state.plottingQuarters > 0);
   const plotting = path[first]?.state;
   if (!plotting) return '';
   const troubled = plotting.regions.filter(unrestWeighs);
   if (troubled.length === 0) return '';
-  const before = [start, ...path.slice(0, first).map((q) => q.state)];
-  const incidents = new Set(
-    before.flatMap((game) =>
-      borderIncidentStatuses(game)
-        .filter(
-          (incident) =>
-            incident.inForce && troubled.some((region) => incident.regionIds.includes(region.id)),
-        )
-        .map((incident) => incident.headline),
+  const untilPlotting = path.slice(0, first + 1);
+  const incidents = borderIncidentStatuses(start).filter((incident) =>
+    troubled.some(
+      (region) =>
+        incident.regionIds.includes(region.id) &&
+        worsensUnrest(start, untilPlotting, incident, region.id),
     ),
   );
-  const cause = [...incidents].map((name) => name + ' brings a blow to approval. ').join('');
+  const cause = incidents
+    .map((incident) => incident.headline + ' lowers approval enough to worsen unrest. ')
+    .join('');
   const places = UNREST_KINDS.flatMap((kind) => {
     const names = troubled
       .filter((region) => region.unrest === kind)

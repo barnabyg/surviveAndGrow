@@ -102,6 +102,22 @@ it('warns when an incident tips the army into plotting on unchanged Defence', ()
   expect(warning(due)?.reason).toMatch(
     /Border incident with Voskar.*approval.*protests.*Korr Highlands.*loyalty/,
   );
+  const aftermath = states[15];
+  if (!aftermath) throw new Error('The game ended as the incident began');
+  expect(warning(aftermath)?.reason).toContain('Border incident with Voskar');
+  // A border incident is no explanation if the same regions would already
+  // be protesting without its blow to approval.
+  const deep = {
+    ...due,
+    regions: due.regions.map((region) => ({
+      ...region,
+      approval: 0,
+      unrest: 'protests' as const,
+      approvalEffects: { ...region.approvalEffects, tax: -1000 },
+    })),
+  };
+  expect(warning(deep)?.reason).toContain('Regional unrest');
+  expect(warning(deep)?.reason).not.toContain('Voskar');
   // Without the incident, unrest alone starts the count a quarter later. The coup
   // then lies outside the forecast and the warning distinguishes the two.
   const without = { ...due, borderIncidents: [] };

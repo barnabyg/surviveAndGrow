@@ -646,7 +646,9 @@ The scale above the map gives the boundaries. The chosen lens follows each new q
   however small the chance. Its line says where national army loyalty stands, how long the army
   has plotted, when it would take power, and what is spent on Defence against what the army
   expects. When unrest pulls loyalty down, the warning names the strikes or protests and any
-  border incident in those regions that has hit approval. If unrest would start the count
+  known border incident whose blow to approval can be shown to have tipped one of those
+  regions into worse unrest. The forecast follows that blow as it fades. An incident already
+  over when the forecast starts is no longer recorded by name. If unrest would start the count
   inside the forecast but the takeover lies beyond it, **Coup risk: plotting begins** gives the
   likelihood of plotting. The coup still depends on how long the army stays there. Raising
   Defence enough to avert both clears the warning. While a mine earns, a coup that only a slump in the world ore price would
