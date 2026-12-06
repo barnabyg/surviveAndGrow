@@ -30,6 +30,7 @@ interface NeighbourMarkProps {
   /** The border incident announced or in force on that border, if any. */
   readonly incident: IncidentStatus | null;
   readonly palette: MapPalette;
+  readonly labelInk: string;
   readonly selected: boolean;
   readonly onSelect: (neighbourId: string) => void;
 }
@@ -137,7 +138,7 @@ export function NeighbourMark(props: NeighbourMarkProps) {
         className="map__neighbour-label"
         x={labelX}
         y={labelY}
-        fill={selected ? palette.selection : palette.neighbourLabel}
+        fill={selected ? palette.selection : props.labelInk}
       >
         {neighbour.name}
       </text>

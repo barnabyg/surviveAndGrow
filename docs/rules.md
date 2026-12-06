@@ -59,6 +59,15 @@ main figures from the balance values and fails if this file, [playing.md](playin
   prosperity over the whole game, and each term in turn with prosperity at its start and end. From
   it you can replay the same game or start a new one.
 
+## The map and its lenses
+
+Country shows terrain. Food, Approval, Living standards and Infrastructure shade each region
+by the figure under its name. Infrastructure also marks missing links. Threats shades regions
+by the same loyalty marks that decide the army's stage. Loyal is plain, restless dotted and
+plotting striped vertically. As on Approval, diagonal hatching marks strikes and crossed
+hatching protests. Neighbours take the colour of their intention and keep their mark and word.
+The scale above the map gives the boundaries. The chosen lens follows each new quarter.
+
 ## Approval and unrest
 
 - Approval is the third vital sign. Each region has its own, and the national figure is their

@@ -1,6 +1,8 @@
 import { Fragment, useId } from 'react';
 import {
   BORDER_INCIDENT_NAME,
+  armyStageAt,
+  ARMY_STAGE_NAMES,
   borderIncidentStatuses,
   chainOf,
   chains,
@@ -31,12 +33,23 @@ import {
   type TradeOrder,
   UNREST_KINDS,
 } from '../sim';
-import { infrastructureWords, lensFill, livingStandardOf, needsLightInk, type Lens } from './lens';
+import {
+  intentionFill,
+  infrastructureWords,
+  lensFill,
+  livingStandardOf,
+  needsLightInk,
+  type Lens,
+} from './lens';
 import { TIER_PALETTES, type MapPalette } from './mapPalette';
 import { NeighbourMark } from './NeighbourMark';
 import { SiteMark } from './SiteMark';
 import { TradeRouteMark } from './TradeRouteMark';
 import './MapView.css';
+
+function loyaltyLabel(value: number) {
+  return formatPercent(value) + ' · ' + ARMY_STAGE_NAMES[armyStageAt(value)];
+}
 
 interface MapViewProps {
   readonly game: GameState;
@@ -74,9 +87,9 @@ interface Paint {
 /**
  * The country, drawn entirely from its country file and the state of the game. Nothing
  * here knows any one country. A lens recolours the regions and changes the figure each is
- * labelled with; sites, routes, trade routes, neighbours, events and tags are drawn the same
+ * labelled with; sites, routes, trade routes, events and tags are drawn the same
  * under every lens, except that the infrastructure lens marks and rings every missing link in a chain and
- * marks every missing or weak trade link.
+ * marks every missing or weak trade link. Threats also shades neighbours by intention.
  */
 export function MapView(props: MapViewProps) {
   const { game, lens, selectedRegionId, reliefRegionId, onSelectRegion } = props;
@@ -131,7 +144,9 @@ export function MapView(props: MapViewProps) {
   };
   // What each neighbour intends, which its mark and its border are drawn by, and the border
   // incidents announced or in force, each drawn on its neighbour's border under every lens.
-  const neighbourStatuses = deterrenceStatus(game).neighbours;
+  const neighbourStatuses = new Map(
+    deterrenceStatus(game).neighbours.map((status) => [status.neighbourId, status]),
+  );
   const incidents = borderIncidentStatuses(game);
   // Settlements are built up and lit by their region's living standard, under every lens.
   const looks = settlementLooks(game);
@@ -150,6 +165,27 @@ export function MapView(props: MapViewProps) {
       {/* The hatching for strikes, the cross-hatching for protests, and the glow of lit
           settlements. */}
       <defs>
+        {lens === 'threats' && (
+          <>
+            <pattern
+              id={hatchId + '-restless'}
+              patternUnits="userSpaceOnUse"
+              width="14"
+              height="14"
+            >
+              <circle cx="7" cy="7" r="2" fill={palette.lensLabelDark} opacity="0.55" />
+            </pattern>
+            <pattern
+              id={hatchId + '-plotting'}
+              patternUnits="userSpaceOnUse"
+              width="12"
+              height="12"
+            >
+              <path d="M6 0V12" stroke={palette.lensLabelDark} strokeWidth="3" opacity="0.45" />
+            </pattern>
+          </>
+        )}
+
         {UNREST_KINDS.map((unrest) => (
           <pattern
             key={unrest}
@@ -198,7 +234,11 @@ export function MapView(props: MapViewProps) {
           key={neighbour.id}
           className="map__neighbour-land"
           points={outline(neighbour.shape)}
-          fill={palette.neighbour}
+          fill={
+            lens === 'threats'
+              ? intentionFill[neighbourStatuses.get(neighbour.id)?.intention ?? 'peaceful']
+              : palette.neighbour
+          }
           stroke={palette.neighbourBorder}
           strokeWidth="1"
           onClick={() => {
@@ -219,11 +259,13 @@ export function MapView(props: MapViewProps) {
           <polygon key={region.id} points={outline(region.shape)} />
         ))}
       </g>
-      {/* Each region's land, and over it the approval lens's mark for unrest: hatching,
+      {/* Each region's land, and over it the mark for unrest: hatching,
           which reads without its colour. The two are drawn region by region, so a region
           lying inside another covers its neighbour's hatching as it covers its land. */}
       {country.regions.map((region) => {
-        const unrest = game.regions.find((state) => state.id === region.id)?.unrest ?? 'calm';
+        const state = game.regions.find((each) => each.id === region.id);
+        const unrest = state?.unrest ?? 'calm';
+        const army = armyStageAt(state?.armyLoyalty ?? 0);
         return (
           <Fragment key={region.id}>
             <RegionShape
@@ -235,7 +277,16 @@ export function MapView(props: MapViewProps) {
               relieved={region.id === reliefRegionId}
               onSelect={onSelectRegion}
             />
-            {lens === 'approval' && unrest !== 'calm' && (
+            {lens === 'threats' && army !== 'loyal' && (
+              <polygon
+                className="map__overlay"
+                points={outline(region.shape)}
+                fill={'url(#' + hatchId + '-' + army + ')'}
+                role="img"
+                aria-label={ARMY_STAGE_NAMES[army] + ' army in ' + region.name}
+              />
+            )}
+            {(lens === 'approval' || lens === 'threats') && unrest !== 'calm' && (
               <polygon
                 className="map__overlay"
                 points={outline(region.shape)}
@@ -364,15 +415,14 @@ export function MapView(props: MapViewProps) {
       {/* Each neighbour's name, what it intends and its border, under the trade routes, so a
           crossing is never covered by the border it stands on. */}
       {country.map.neighbours.map((neighbour) => {
-        const status = neighbourStatuses.find(
-          (candidate) => candidate.neighbourId === neighbour.id,
-        );
+        const status = neighbourStatuses.get(neighbour.id);
         return (
           status && (
             <NeighbourMark
               key={neighbour.id}
               neighbour={neighbour}
               status={status}
+              labelInk={lens === 'threats' ? palette.lensLabelLight : palette.neighbourLabel}
               border={neighbourBorder(country, neighbour.id)}
               incident={incidents.find((incident) => incident.neighbourId === neighbour.id) ?? null}
               palette={palette}
@@ -500,13 +550,15 @@ function RegionShape(props: RegionShapeProps) {
   const events = game.events.filter((event) => event.regionId === region.id);
   const description = [
     region.name,
-    lens === 'approval'
-      ? `approval ${formatPercent(state?.approval ?? 0)}`
-      : lens === 'living'
-        ? `living standard ${formatIndex(livingStandardOf(game, region.id))}`
-        : lens === 'infrastructure'
-          ? infrastructureWords(game, region.id).description
-          : `food ${FOOD_STAGE_NAMES[stage].toLowerCase()}`,
+    lens === 'threats'
+      ? 'army loyalty ' + loyaltyLabel(state?.armyLoyalty ?? 0).toLowerCase()
+      : lens === 'approval'
+        ? `approval ${formatPercent(state?.approval ?? 0)}`
+        : lens === 'living'
+          ? `living standard ${formatIndex(livingStandardOf(game, region.id))}`
+          : lens === 'infrastructure'
+            ? infrastructureWords(game, region.id).description
+            : `food ${FOOD_STAGE_NAMES[stage].toLowerCase()}`,
     ...events.map((event) => describeEvent(game, event)),
     ...(unrest === null ? [] : [unrest]),
     ...incidentTags(game, region.id).map((tag) => tag.toLowerCase()),
@@ -546,7 +598,7 @@ interface RegionLabelProps {
 /**
  * A region's name, with the figure the lens shows beneath: its approval under the approval
  * lens, its living standard under the living-standards lens, its infrastructure access under
- * the infrastructure lens, and its food stage otherwise. Then a tag for hunger, for each
+ * the infrastructure lens, its army loyalty under Threats, and its food stage otherwise. Then a tag for hunger, for each
  * event, for unrest, for a border incident in force on its border and for relief. A region in trouble gets a dark tag with a warning mark, so its state never
  * rests on colour alone.
  */
@@ -569,15 +621,17 @@ function RegionLabel({ region, game, lens, palette, paint, relieved }: RegionLab
   const lettering =
     lens === 'country' ? {} : { stroke: paint.fill, className: 'map__region-figure' };
   const figure =
-    lens === 'approval'
-      ? `Approval: ${formatPercent(state?.approval ?? 0)}`
-      : lens === 'living'
-        ? `Living standard: ${formatIndex(livingStandardOf(game, region.id))}`
-        : lens === 'infrastructure'
-          ? infrastructureWords(game, region.id).figure
-          : stage === 'adequate'
-            ? `Food: ${FOOD_STAGE_NAMES[stage]}`
-            : null;
+    lens === 'threats'
+      ? 'Loyalty: ' + loyaltyLabel(state?.armyLoyalty ?? 0)
+      : lens === 'approval'
+        ? `Approval: ${formatPercent(state?.approval ?? 0)}`
+        : lens === 'living'
+          ? `Living standard: ${formatIndex(livingStandardOf(game, region.id))}`
+          : lens === 'infrastructure'
+            ? infrastructureWords(game, region.id).figure
+            : stage === 'adequate'
+              ? `Food: ${FOOD_STAGE_NAMES[stage]}`
+              : null;
   return (
     <g>
       <text

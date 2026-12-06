@@ -179,8 +179,8 @@ A region map, not a tile grid: six to eight hand-authored regions drawn as styli
   a country may offer it as an alternative to a power station. Clinics and schools are locked the
   same way: small sites that raise their own region's health or education level over the
   quarters they are in use.
-- **Lenses:** the map switches between country, food, approval, living standards and infrastructure
-  views.
+- **Lenses:** the map switches between country, food, approval, living standards, infrastructure
+  and threats. Threats shows where unrest is weakening the army and which neighbours need watching.
 - **The infrastructure lens shows what is built and what is missing,** region by region, with every
   missing link of a chain marked.
 

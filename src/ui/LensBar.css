@@ -74,3 +74,11 @@
 .lens-scale__mark {
   border-radius: 2px;
 }
+
+.lens-scale__swatch[data-pattern='dots'] {
+  background-image: radial-gradient(#14181d99 1px, transparent 1.5px);
+  background-size: 7px 7px;
+}
+.lens-scale__swatch[data-pattern='bars'] {
+  background-image: repeating-linear-gradient(90deg, transparent 0 4px, #14181d80 4px 6px);
+}

@@ -87,6 +87,8 @@ What each part of the screen shows and does, as built. The rules the game plays 
   infrastructure access, from none upwards; one site in use moves a region up a step. Where a
   technology known raises a region's access, through the power it is brought, the region's
   figure names it, and its description says what the access would be without it. The
+  Threats lens gives each region’s army loyalty, with dots for restless and bars for plotting,
+  keeps the unrest hatching and shades neighbours by intention. The
   infrastructure lens also marks every link missing from a chain, ringed, with no site picked
   out, so you can see what each region has built and what it still lacks. It marks the trade
   links too: every port not yet in use has a dotted shipping lane tagged "✕ Missing trade link",

@@ -29,6 +29,36 @@ async function prosper(page: Page): Promise<void> {
   await decisions(page).getByRole('button', { name: 'Commit budget' }).click();
 }
 
+test('Threats follows loyalty and intentions as Defence falls', async ({ page }) => {
+  await startGame(page, { countryFile: tavaraPoisedBelowDeveloping() });
+  await prosper(page);
+  await endQuarters(page, 1);
+  await defence(page).fill('0');
+  await decisions(page).getByRole('button', { name: 'Commit budget' }).click();
+  await endQuarters(page, 2);
+  await lens(page, 'Threats').click();
+  const key = page.getByRole('list', { name: 'Threats lens scale' });
+  await expect(key).toContainText('Restless');
+  await expect(key).toContainText('Watchful neighbour');
+  await expect(key).toContainText('Hatched: strikes');
+  await expect(
+    map(page).getByRole('button', { name: /^Arden Vale, army loyalty .*restless/ }),
+  ).toBeVisible();
+  await expect(map(page).getByRole('img', { name: 'Restless army in Arden Vale' })).toBeVisible();
+  await expect(neighbour(page, 'Selama')).toHaveAccessibleName('Selama, neighbour: watchful');
+  const shades = () =>
+    map(page)
+      .locator('.map__neighbour-land')
+      .evaluateAll((lands) => lands.map((land) => getComputedStyle(land).fill));
+  const before = await shades();
+  await endQuarters(page, 5);
+  await expect(map(page).getByRole('img', { name: 'Plotting army in Arden Vale' })).toBeVisible();
+  await expect(neighbour(page, 'Selama')).toHaveAccessibleName(/^Selama, neighbour: hostile/);
+  expect(await shades()).not.toEqual(before);
+  await lens(page, 'Country').click();
+  await expect(map(page).getByRole('img', { name: 'Plotting army in Arden Vale' })).toHaveCount(0);
+});
+
 test('each neighbour is on the map with what it intends, and its card says what it would take', async ({
   page,
 }) => {

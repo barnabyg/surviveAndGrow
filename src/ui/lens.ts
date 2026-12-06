@@ -1,5 +1,9 @@
 import {
   approvalStatus,
+  armyStageAt,
+  armyLoyaltyStatus,
+  INTENTIONS,
+  INTENTION_NAMES,
   electionStatus,
   FOOD_STAGE_NAMES,
   FOOD_STAGES,
@@ -17,10 +21,18 @@ import {
 import type { MapPalette } from './mapPalette';
 
 /** What the map can be made to show. The country view is the map as it looks. */
-export const LENSES = ['country', 'food', 'approval', 'living', 'infrastructure'] as const;
+export const LENSES = [
+  'country',
+  'food',
+  'approval',
+  'living',
+  'infrastructure',
+  'threats',
+] as const;
 export type Lens = (typeof LENSES)[number];
 
 export const LENS_NAMES: Readonly<Record<Lens, string>> = {
+  threats: 'Threats',
   country: 'Country',
   food: 'Food',
   approval: 'Approval',
@@ -28,9 +40,13 @@ export const LENS_NAMES: Readonly<Record<Lens, string>> = {
   infrastructure: 'Infrastructure',
 };
 
+export const loyaltyFill = { loyal: '#b3d7c7', restless: '#f3cc76', plotting: '#eb9077' };
+export const intentionFill = { peaceful: '#244543', watchful: '#624925', hostile: '#702e39' };
+
 /** One step of a lens's scale: a colour and what it stands for. */
 export interface LensStep {
   readonly label: string;
+  readonly pattern?: 'dots' | 'bars';
   readonly fill: string;
 }
 
@@ -52,6 +68,28 @@ export function lensScale(lens: Lens, game: GameState, palette: MapPalette): Len
         label: terrainName(terrain),
         fill: palette.terrain[terrain],
       }));
+    case 'threats': {
+      const army = armyLoyaltyStatus(game);
+      const plotting = formatPercent(army.plottingBelow);
+      const restless = formatPercent(army.restlessBelow);
+      return [
+        { label: 'Loyal: ' + restless + ' and over', fill: loyaltyFill.loyal },
+        {
+          label: 'Restless: ' + plotting + ' to below ' + restless + ' (dots)',
+          fill: loyaltyFill.restless,
+          pattern: 'dots',
+        },
+        {
+          label: 'Plotting: below ' + plotting + ' (bars)',
+          fill: loyaltyFill.plotting,
+          pattern: 'bars',
+        },
+        ...INTENTIONS.map((intention) => ({
+          label: INTENTION_NAMES[intention] + ' neighbour',
+          fill: intentionFill[intention],
+        })),
+      ];
+    }
     case 'food':
       return FOOD_STAGES.map((stage) => ({
         label: FOOD_STAGE_NAMES[stage],
@@ -196,6 +234,8 @@ export function lensFill(
       return palette.terrain[region.terrain];
     case 'food':
       return palette.foodLens[state?.foodStage ?? 'adequate'];
+    case 'threats':
+      return loyaltyFill[armyStageAt(state?.armyLoyalty ?? 0)];
     case 'approval': {
       const cuts = approvalCuts(game);
       const step = cuts.filter((cut) => (state?.approval ?? 0) >= cut).length;

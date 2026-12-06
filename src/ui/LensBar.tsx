@@ -11,6 +11,7 @@ interface LensBarProps {
 
 /** What each lens's scale is a scale of, written before it. */
 const SCALE_TITLES: Readonly<Record<Lens, string>> = {
+  threats: 'Army loyalty and neighbours',
   country: 'Land',
   food: 'Food situation',
   approval: 'Approval',
@@ -31,6 +32,7 @@ export function LensBar({ game, lens, onChange }: LensBarProps) {
         {LENSES.map((option) => (
           <button
             key={option}
+
             type="button"
             className="lens-bar__button"
             aria-pressed={option === lens}
@@ -49,13 +51,14 @@ export function LensBar({ game, lens, onChange }: LensBarProps) {
             <li key={step.label}>
               <span
                 className="lens-scale__swatch"
-                style={{ background: step.fill }}
+                style={{ backgroundColor: step.fill }}
+                data-pattern={step.pattern}
                 aria-hidden="true"
               />
               {step.label}
             </li>
           ))}
-          {lens === 'approval' && (
+          {(lens === 'approval' || lens === 'threats') && (
             <>
               <li>
                 <UnrestSwatch crossed={false} colour={palette.unrestMark} />
