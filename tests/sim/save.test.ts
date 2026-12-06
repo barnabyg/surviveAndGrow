@@ -797,6 +797,19 @@ describe('the save kept from save format 17', () => {
   });
 });
 describe('the save kept from save format 18', () => {
+  it('rejects impossible or duplicate demand causes and conflicting national army pushes', () => {
+    const workers = ['state', 'factions', 'workers', 'pushes'];
+    const army = ['state', 'regions', 0, 'armyPushes'];
+    const push = { label: 'Army housing', amount: 100 };
+    expect(refusal(withValue(format18Save, [...workers, 0, 'label'], 'Import duties'))).toMatch(
+      /demand/,
+    );
+    expect(refusal(withValue(format18Save, [...army, 0, 'label'], 'Paid leave'))).toMatch(/demand/);
+    expect(refusal(withValue(format18Save, workers, [push, push]))).toMatch(/twice/);
+    expect(refusal(withValue(format18Save, [...army, 0, 'amount'], 90))).toMatch(/same/);
+    expect(refusal(without(format18Save, army))).toMatch(/same/);
+  });
+
   // This holds for as long as format 18 is the current format: saving must write exactly
   // what the kept save holds. If it fails, what a save holds has changed, which needs a new
   // format version and a migration, and then this check moves to the newer kept save.

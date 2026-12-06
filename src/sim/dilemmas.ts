@@ -481,6 +481,17 @@ function unavailable(
     : null;
 }
 
+// These names are also the keys of outstanding pushes in format 18 saves.
+export function demandCauses(faction: Faction): string[] {
+  return Object.values(definitions)
+    .filter((d) =>
+      d.options.some((option) =>
+        option.effects.some((effect) => effect.kind === 'standing' && effect.faction === faction),
+      ),
+    )
+    .map((d) => d.name);
+}
+
 /** The ids of the options a dilemma of one type puts to the player. */
 export function optionIdsOf(type: DilemmaType): readonly string[] {
   return definitions[type].options.map((option) => option.id);
