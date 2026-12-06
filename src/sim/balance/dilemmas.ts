@@ -22,7 +22,7 @@ export const dilemmasBalance = {
       name: 'Grain guarantee',
       title: 'Farmers ask for a guaranteed grain price',
       story: 'Growers want millers to pay a minimum price. Workers fear dearer bread.',
-      conditions: { asker: 'farmers', belowPermille: 450, restQuarters: 8 },
+      conditions: { demand: { asker: 'farmers', belowPermille: 450 }, restQuarters: 8 },
       options: [
         {
           id: 'grant',
@@ -46,7 +46,7 @@ export const dilemmasBalance = {
       name: 'Paid leave',
       title: 'Workers ask for paid leave',
       story: 'Workers want employers to pay for days lost to illness. Business opposes the cost.',
-      conditions: { asker: 'workers', belowPermille: 450, restQuarters: 8 },
+      conditions: { demand: { asker: 'workers', belowPermille: 450 }, restQuarters: 8 },
       options: [
         {
           id: 'grant',
@@ -70,7 +70,7 @@ export const dilemmasBalance = {
       name: 'Import duties',
       title: 'Business asks to lift grain duties',
       story: 'Millers want cheaper imports. Farmers fear being undercut.',
-      conditions: { asker: 'business', belowPermille: 450, restQuarters: 8 },
+      conditions: { demand: { asker: 'business', belowPermille: 450 }, restQuarters: 8 },
       options: [
         {
           id: 'grant',
@@ -95,7 +95,7 @@ export const dilemmasBalance = {
       title: 'The army demands priority housing',
       story:
         'Officers want the next public homes reserved for soldiers. Workers have waited years for them.',
-      conditions: { asker: 'army', restQuarters: 8 },
+      conditions: { demand: { asker: 'army', stages: ['restless', 'plotting'] }, restQuarters: 8 },
       options: [
         {
           id: 'grant',

@@ -1,5 +1,5 @@
 import { armyStageAt, nationalLoyalty } from './army';
-import { FACTION_NAMES, type Faction } from './vocabulary';
+
 import type { ApprovalPush } from './approval';
 import { sum } from './arithmetic';
 import { balance } from './balance';
@@ -14,6 +14,10 @@ import { formatMoney, formatPoints, formatTonnes } from './text';
 import type { Contribution, GameDate, Money, Quarter } from './types';
 import { costOf, priceOf } from './trade';
 import {
+  FACTION_NAMES,
+  type Faction,
+  type CivilFaction,
+  type ArmyStage,
   DILEMMA_TYPES,
   UNREST_LEVELS,
   type DilemmaPlace,
@@ -52,8 +56,9 @@ export interface DilemmaConditions {
   readonly place?: DilemmaPlace;
   /** It does not arise again until this many quarters after the last time. */
   readonly restQuarters: number;
-  readonly asker?: Faction;
-  readonly belowPermille?: number;
+  readonly demand?:
+    | { readonly asker: CivilFaction; readonly belowPermille: number }
+    | { readonly asker: 'army'; readonly stages: readonly ArmyStage[] };
 }
 
 export interface DilemmaOptionDefinition {
@@ -389,15 +394,14 @@ function placeFor(
     const people = sum(regions.map((region) => region.population));
     if (treasury * 1_000_000 >= conditions.treasuryBelowPerMillionPeople * people) return undefined;
   }
-  if (conditions.asker === 'army' && armyStageAt(nationalLoyalty(regions)) === 'loyal')
-    return undefined;
-  if (
-    conditions.asker !== undefined &&
-    conditions.asker !== 'army' &&
-    conditions.belowPermille !== undefined &&
-    position.factions[conditions.asker].standing >= conditions.belowPermille
-  )
-    return undefined;
+  const { demand } = conditions;
+  if (demand !== undefined) {
+    const eligible =
+      demand.asker === 'army'
+        ? demand.stages.includes(armyStageAt(nationalLoyalty(regions)))
+        : position.factions[demand.asker].standing < demand.belowPermille;
+    if (!eligible) return undefined;
+  }
   if (conditions.place === undefined) return null;
   return regionThatIs(position, conditions.place)?.id;
 }
