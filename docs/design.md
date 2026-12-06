@@ -1,11 +1,13 @@
 # Survive and Grow: game design
 
-Status: Phase 1 is built, and Phase 2 (build), Phase 3 (borrow), Phase 4 (feed and trade) and
-Phase 5 (research) are built and balanced, with two exceptions. Phase 4's two targets for world
-price shocks were not met by values alone, and the owner accepted them as unmet on 2026-11-21
+[Phase 6 (threats)](balance/phase-6.md) is built and balanced. It met all five approved
+targets without changes to the balance values.
+
+Phase 1 is built. Phases 2 to 5 are built and balanced, with two exceptions. Phase 4's two
+targets for world price shocks were not met by values alone, and the owner accepted them as unmet on 2026-11-21
 (see `docs/balance/phase-4.md`). Phase 5's target that surveying be worth it on average was not
 met by values alone either, and the owner accepted it as unmet on 2026-11-23 (see
-`docs/balance/phase-5.md`). Phase 6 balance is pending. Last updated 2026-12-06.
+`docs/balance/phase-5.md`). Last updated 2026-12-06.
 
 This document holds the intent and the phase plan. The rules as built, with their figures, are in
 [rules.md](rules.md), which is the one place they are stated in full.

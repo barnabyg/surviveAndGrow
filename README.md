@@ -157,8 +157,9 @@ The runs the values were tuned to, with their seeds, the values changed and what
 recorded in [docs/balance/phase-1.md](docs/balance/phase-1.md) for Phase 1,
 [docs/balance/phase-2.md](docs/balance/phase-2.md) for Phase 2,
 [docs/balance/phase-3.md](docs/balance/phase-3.md) for Phase 3,
-[docs/balance/phase-4.md](docs/balance/phase-4.md) for Phase 4 and
-[docs/balance/phase-5.md](docs/balance/phase-5.md) for Phase 5.
+[docs/balance/phase-4.md](docs/balance/phase-4.md) for Phase 4,
+[docs/balance/phase-5.md](docs/balance/phase-5.md) for Phase 5 and
+[docs/balance/phase-6.md](docs/balance/phase-6.md) for Phase 6.
 
 Set these before the command to change the run:
 
