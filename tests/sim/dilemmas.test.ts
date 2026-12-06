@@ -110,7 +110,7 @@ const region = (game: GameState, regionId: string) => {
 };
 
 describe.each(countries)('a dilemma in $name', ({ file, dry }) => {
-  it('granting the workers demand pleases workers at the expense of business, then fades', () => {
+  it('granting the workers’ demand pleases workers at the expense of business, then fades', () => {
     const { game } = reach('workersDemand', file, dry);
     const answer = (dilemmaChoice: string) =>
       advanceQuarter(game, { budget: game.budget, dilemmaChoice }).state;
@@ -120,6 +120,13 @@ describe.each(countries)('a dilemma in $name', ({ file, dry }) => {
     expect(grant.factions.business.standing).toBeLessThan(refuse.factions.business.standing);
     const next = advanceQuarter(grant, { budget: grant.budget }).state;
     expect(next.factions.business.pushes?.[0]?.amount).toBe(-48);
+    // Continue both branches under the same harsh policy through the election
+    // or an earlier loss. Later demands receive the same refusal in both.
+    for (let branch of [grant, refuse]) {
+      while (inFirstTerm(branch))
+        branch = advanceQuarter(branch, answering(branch, { budget: harsh(branch) })).state;
+      expect(branch.outcome.status).toBe('lost');
+    }
   });
   it('arises as a quarter begins and waits for the player to choose', () => {
     const start = createGame(withChances(file, { dilemmas: { teachersPay: 1 } }), 5);
