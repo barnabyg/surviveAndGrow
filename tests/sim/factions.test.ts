@@ -495,9 +495,9 @@ describe('a region’s faction mix in a country file', () => {
   const mix = ['regions', 0, 'factions'] as const;
 
   it('is given by Tavara and Testland as they ship, for every region', () => {
-    expect(COUNTRY_FORMAT_VERSION).toBe(13);
+    expect(COUNTRY_FORMAT_VERSION).toBe(14);
     for (const file of [tavaraFile, testlandFile]) {
-      expect(file.formatVersion).toBe(13);
+      expect(file.formatVersion).toBe(14);
       for (const region of file.regions) {
         const { farmers, workers, business } = region.factions;
         expect(farmers + workers + business).toBe(100);
@@ -555,7 +555,7 @@ describe('a region’s faction mix in a country file', () => {
   ] as const)(
     'cannot be given by a file of an older format, which is read as an even mix: %s',
     (_name, file) => {
-      expect(faultsOf({ ...file, formatVersion: 12 })).toEqual(
+      expect(faultsOf({ ...file, dilemmaLikelihood: {}, formatVersion: 12 })).toEqual(
         file.regions.map(
           (_, index) => `regions[${index}].factions needs country file format 13 or later.`,
         ),

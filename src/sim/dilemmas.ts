@@ -1,3 +1,5 @@
+import { armyStageAt, nationalLoyalty } from './army';
+import { FACTION_NAMES, type Faction } from './vocabulary';
 import type { ApprovalPush } from './approval';
 import { sum } from './arithmetic';
 import { balance } from './balance';
@@ -50,6 +52,8 @@ export interface DilemmaConditions {
   readonly place?: DilemmaPlace;
   /** It does not arise again until this many quarters after the last time. */
   readonly restQuarters: number;
+  readonly asker?: Faction;
+  readonly belowPermille?: number;
 }
 
 export interface DilemmaOptionDefinition {
@@ -64,7 +68,13 @@ export interface DilemmaOptionDefinition {
  * per million people; food is a share, in thousandths, of what the people concerned eat in
  * a quarter.
  */
+interface StandingEffect {
+  readonly kind: 'standing';
+  readonly faction: Faction;
+  readonly permille: number;
+}
 export type DilemmaEffectRule =
+  | StandingEffect
   /** Money into the treasury, or out of it when negative, in Money units per million people. */
   | { readonly kind: 'treasury'; readonly perMillionPeople: number }
   /**
@@ -90,6 +100,7 @@ export type DilemmaEffectRule =
  * is told and what then happens are both read from these figures, so they cannot differ.
  */
 export type DilemmaEffect =
+  | StandingEffect
   | { readonly kind: 'treasury'; readonly amount: Money }
   | { readonly kind: 'reserve'; readonly tonnes: number }
   | { readonly kind: 'regionGrain'; readonly tonnes: number }
@@ -188,6 +199,7 @@ export interface DilemmaOutcome {
   readonly money: readonly Contribution[];
   readonly food: readonly Contribution[];
   /** What it does to approval, which lands with the rest of the quarter's approval. */
+  readonly standingPushes: readonly (Contribution & { faction: Faction })[];
   readonly pushes: readonly ApprovalPush[];
   readonly answered: readonly AnsweredDilemma[];
   readonly entries: readonly ReportEntry[];
@@ -220,7 +232,15 @@ export function answerDilemma(
     regions: state.regions,
   };
   if (dilemma === null || option === undefined) {
-    return { ...unchanged, money: [], food: [], pushes: [], answered: [], entries: [] };
+    return {
+      ...unchanged,
+      money: [],
+      food: [],
+      standingPushes: [],
+      pushes: [],
+      answered: [],
+      entries: [],
+    };
   }
   const definition = definitions[dilemma.type];
   const paid = sum(
@@ -252,6 +272,11 @@ export function answerDilemma(
             },
           ]),
     ],
+    standingPushes: option.effects.flatMap((e) =>
+      e.kind === 'standing'
+        ? [{ label: definition.name, amount: e.permille, faction: e.faction }]
+        : [],
+    ),
     pushes: option.effects.flatMap((effect): ApprovalPush[] =>
       effect.kind === 'approval'
         ? [
@@ -302,6 +327,7 @@ type Position = Pick<
   | 'foodReserve'
   | 'regions'
   | 'events'
+  | 'factions'
   | 'dilemmasAnswered'
   | 'worldPrices'
 >;
@@ -363,6 +389,15 @@ function placeFor(
     const people = sum(regions.map((region) => region.population));
     if (treasury * 1_000_000 >= conditions.treasuryBelowPerMillionPeople * people) return undefined;
   }
+  if (conditions.asker === 'army' && armyStageAt(nationalLoyalty(regions)) === 'loyal')
+    return undefined;
+  if (
+    conditions.asker !== undefined &&
+    conditions.asker !== 'army' &&
+    conditions.belowPermille !== undefined &&
+    position.factions[conditions.asker].standing >= conditions.belowPermille
+  )
+    return undefined;
   if (conditions.place === undefined) return null;
   return regionThatIs(position, conditions.place)?.id;
 }
@@ -393,6 +428,8 @@ function workOut(
   const { regions } = position;
   const region = regions.find((candidate) => candidate.id === regionId);
   switch (rule.kind) {
+    case 'standing':
+      return [rule];
     case 'treasury': {
       const people = sum(regions.map((candidate) => candidate.population));
       const amount = Math.round((rule.perMillionPeople * people) / 1_000_000);
@@ -452,6 +489,8 @@ export function optionIdsOf(type: DilemmaType): readonly string[] {
 /** One effect in words, without a full stop: "Costs $4.2m". */
 function describeEffect(country: Country, effect: DilemmaEffect): string {
   switch (effect.kind) {
+    case 'standing':
+      return `${effect.faction === 'army' ? 'Army loyalty in every region' : FACTION_NAMES[effect.faction] + ' standing'} ${effect.permille < 0 ? 'falls' : 'rises'} by ${formatPoints(Math.abs(effect.permille))} at once, and the effect then fades`;
     case 'treasury':
       return effect.amount < 0
         ? `Costs ${formatMoney(-effect.amount)}`

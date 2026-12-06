@@ -1,3 +1,4 @@
+import { movePushes, type StandingPush } from './standingPushes';
 import { apportion, clamp, PERMILLE_LIMITS, populationOf, stepTowards, sum } from './arithmetic';
 import { contributionsOf } from './approval';
 import { balance } from './balance';
@@ -143,8 +144,16 @@ export function resolveLoyalty(
   before: readonly RegionState[],
   after: readonly RegionState[],
   spent: Money,
+  incoming: readonly StandingPush[] = [],
 ): ArmyLoyaltyOutcome {
   const people = populationOf(after);
+  // A demand moves every region equally, so its national contribution has the same size.
+  const push = movePushes(
+    before[0]?.armyPushes,
+    incoming,
+    'army',
+    balance.army.loyalty.adjustPermillePerQuarter,
+  );
   const moves = after.map((region) => {
     const settled = settledEffects(region.unrest, spent, people);
     const drift = mapDrivers((driver) =>
@@ -157,14 +166,21 @@ export function resolveLoyalty(
     const armyLoyaltyEffects = mapDrivers(
       (driver) => region.armyLoyaltyEffects[driver] + drift[driver],
     );
-    const armyLoyalty = loyaltyFrom(armyLoyaltyEffects);
+    const armyLoyalty = loyaltyFrom(armyLoyaltyEffects, push.total);
+    const updated = { ...region, armyLoyalty, armyLoyaltyEffects, armyPushes: push.pushes };
     return {
-      region: { ...region, armyLoyalty, armyLoyaltyEffects },
+      region:
+        !region.armyPushes && !push.pushes.length
+          ? { ...region, armyLoyalty, armyLoyaltyEffects }
+          : updated,
       was: region,
       drift,
       // What the limits took back from the sum of the movements.
       limited:
-        armyLoyalty - region.armyLoyalty - sum(LOYALTY_DRIVERS.map((driver) => drift[driver])),
+        armyLoyalty -
+        region.armyLoyalty -
+        push.change -
+        sum(LOYALTY_DRIVERS.map((driver) => drift[driver])),
       settlesAt: loyaltyFrom(settled),
     };
   });
@@ -178,6 +194,11 @@ export function resolveLoyalty(
       label: LOYALTY_DRIVER_NAMES[driver],
       numerator: weighted((move) => move.drift[driver]),
       always: true,
+    })),
+    ...push.changes.map(({ label, amount }) => ({
+      label,
+      numerator: amount * people,
+      always: false,
     })),
     { label: LIMIT_LABEL, numerator: weighted((move) => move.limited), always: false },
     {
@@ -266,11 +287,19 @@ function causesOf(regions: readonly RegionState[], loyalty: number): Contributio
       numerator: weighted((region) => region.armyLoyaltyEffects[driver]),
       always: true,
     })),
+    ...(regions[0]?.armyPushes ?? []).map(({ label, amount }) => ({
+      label,
+      numerator: amount * people,
+      always: false,
+    })),
     {
       label: LIMIT_LABEL,
       numerator: weighted(
         (region) =>
-          region.armyLoyalty - baselinePermille - sum(Object.values(region.armyLoyaltyEffects)),
+          region.armyLoyalty -
+          baselinePermille -
+          sum((region.armyPushes ?? []).map((p) => p.amount)) -
+          sum(Object.values(region.armyLoyaltyEffects)),
       ),
       always: false,
     },
@@ -314,9 +343,11 @@ function settledEffects(unrest: Unrest, spent: Money, people: number): ArmyLoyal
   });
 }
 
-function loyaltyFrom(effects: ArmyLoyaltyEffects): number {
+function loyaltyFrom(effects: ArmyLoyaltyEffects, push = 0): number {
   return clamp(
-    balance.army.loyalty.baselinePermille + sum(LOYALTY_DRIVERS.map((driver) => effects[driver])),
+    balance.army.loyalty.baselinePermille +
+      push +
+      sum(LOYALTY_DRIVERS.map((driver) => effects[driver])),
     LIMITS.min,
     LIMITS.max,
   );

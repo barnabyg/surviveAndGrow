@@ -10,6 +10,7 @@ import { balance } from './balance';
 import { readDeposits } from './countryDeposits';
 import {
   AMBITION_FORMAT,
+  DEMAND_FORMAT,
   COUNTRY_FORMAT_VERSION,
   EVENT_FORMATS,
   FACTION_MIX_FORMAT,
@@ -43,6 +44,7 @@ import { formatTonnes } from './text';
 import {
   CIVIL_FACTIONS,
   DECORATION_KINDS,
+  DEMANDS,
   DILEMMA_TYPES,
   EVENT_TYPES,
   PRICE_SHOCK_TYPES,
@@ -400,6 +402,14 @@ export function loadCountry(file: unknown): Country {
     })),
   };
 
+  if (formatVersion < DEMAND_FORMAT && isRecord(file.dilemmaLikelihood)) {
+    for (const type of DEMANDS)
+      if (file.dilemmaLikelihood[type] !== undefined)
+        reader.fault(
+          'dilemmaLikelihood.' + type,
+          `needs country file format ${DEMAND_FORMAT} or later`,
+        );
+  }
   const country: Country = {
     formatVersion,
     id,

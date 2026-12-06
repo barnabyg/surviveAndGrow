@@ -72,6 +72,10 @@ main figures from the balance values and fails if this file, [playing.md](playin
 
 ## Factions
 
+- Answers to demands move standings at once. The effect fades towards zero each
+  quarter at the same pace as the ordinary drivers of that standing. The breakdown
+  names each demand while it lasts. An army demand moves loyalty in every region.
+
 - The factions are the game's own: farmers, workers, business and the army. A country file
   cannot add one. Farmers, workers and business each have one national standing with the
   government, from 0% to 100%, which rests at 50% when nothing moves it. The army has no share
@@ -668,12 +672,17 @@ main figures from the balance values and fails if this file, [playing.md](playin
 
 ## Dilemmas
 
+- Farmers, workers or business may make a demand below 45% standing. The army
+  may ask for housing when restless or plotting. Granting a demand raises the
+  asker's standing at another faction's expense. Refusal reverses who gains.
+  The same demand waits at least eight quarters before it can return.
+
 - Some quarters open with a dilemma: a neighbour offering grain, merchants wanting to buy from
   the reserve, a region in drought or flood asking for emergency works, strikers asking for talks,
   teachers demanding a pay rise, a donor offering a grant with conditions. The neighbour's grain
   is priced at the world grain price, and the merchants pay the world grain price, with no
   export margin, since they fetch the grain themselves. Each has two or three
-  options, and each option states everything it will do, in money, food and approval, before you
+  options, and each option states everything it will do, in money, food, approval and standings, before you
   choose. You can put the dilemma aside to look at the country, but the quarter cannot end until
   you choose, and you can change your choice until it does. An option the treasury or the reserve
   cannot cover is shown and cannot be chosen. The choice takes effect when the quarter ends, the

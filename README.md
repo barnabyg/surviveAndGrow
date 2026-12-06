@@ -56,7 +56,7 @@ say what it starts by spending on Defence, which holds its army loyal or does no
 each neighbour an ambition, which Defence must deter as the country prospers. Where a
 neighbour's border incidents fall is worked out from the map: the crossings that lead to it and
 the regions that face it. It can give each region its faction mix, the share of its people who
-are farmers, workers and business, which decides whose standing moves approval there.
+are farmers, workers and business, which decides whose standing moves approval there. A country can also set how often each faction puts a demand to the government.
 
 ## Check it
 

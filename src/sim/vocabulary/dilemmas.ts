@@ -4,6 +4,7 @@
  * The dilemmas the engine knows: events that put a choice to the player. A country file
  * says how likely each is to arise.
  */
+export const DEMANDS = ['farmersDemand', 'workersDemand', 'businessDemand', 'armyDemand'] as const;
 export const DILEMMA_TYPES = [
   'grainOffer',
   'merchantOffer',
@@ -11,6 +12,7 @@ export const DILEMMA_TYPES = [
   'strikeTalks',
   'teachersPay',
   'donorGrant',
+  ...DEMANDS,
 ] as const;
 export type DilemmaType = (typeof DILEMMA_TYPES)[number];
 
@@ -22,4 +24,10 @@ export const DILEMMA_PLACES = ['struckByEvent', 'inUnrest'] as const;
 export type DilemmaPlace = (typeof DILEMMA_PLACES)[number];
 
 /** The kinds of effect a dilemma's option can have on the country. */
-export const DILEMMA_EFFECT_KINDS = ['treasury', 'reserve', 'regionGrain', 'approval'] as const;
+export const DILEMMA_EFFECT_KINDS = [
+  'treasury',
+  'reserve',
+  'regionGrain',
+  'approval',
+  'standing',
+] as const;

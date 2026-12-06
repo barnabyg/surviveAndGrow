@@ -48,3 +48,10 @@ npm run save:fixture
 The script is `write-fixture.ts`. It plays a short scripted game through the simulation's public
 interface and saves it; change the script freely for a new format, since it never touches the
 files already kept.
+
+## Format 18
+
+Tavara, seed 2026, opens the fourth quarter after three quarters without Defence.
+The army has won priority housing. The save keeps the named rise in loyalty and
+the fall in workers' standing so both continue to fade on reload. Earlier saves
+have no such effects.

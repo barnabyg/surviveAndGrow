@@ -262,6 +262,11 @@ treasury is low). One the file leaves out never arises, and the whole entry may 
 dilemma offers scales with the country's population, so the same dilemma suits a country of any
 size.
 
+Format 14 adds four optional keys to `dilemmaLikelihood`. The civil demands
+(`farmersDemand`, `workersDemand`, `businessDemand`) need low standing. The
+`armyDemand` needs a restless or plotting army. Earlier formats cannot name them
+and never put these demands.
+
 To try a country of your own, put the file in `public/countries/` and name it in the address:
 `?country=/countries/mine.json`. The game checks the file as it loads and lists everything that
 is wrong with it.

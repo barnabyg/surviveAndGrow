@@ -50,6 +50,7 @@ import type { Contribution, Figure, Money } from './types';
 import {
   APPROVAL_DRIVERS,
   CIVIL_FACTIONS,
+  FACTIONS,
   CREDIT_RATINGS,
   DEBT_KINDS,
   DEBT_SCHEDULES,
@@ -332,6 +333,9 @@ function readRegions(saved: unknown, path: string, regionIds: readonly string[])
       unrest: oneOf(item.unrest, `${itemPath}.unrest`, UNREST_LEVELS, 'a state of unrest'),
       health: whole(item.health, `${itemPath}.health`, 0, 1000),
       education: whole(item.education, `${itemPath}.education`, 0, 1000),
+      ...(item.armyPushes === undefined
+        ? {}
+        : { armyPushes: readPushes(item.armyPushes, itemPath + '.armyPushes') }),
       armyLoyalty: whole(item.armyLoyalty, `${itemPath}.armyLoyalty`, 0, 1000),
       armyLoyaltyEffects: Object.fromEntries(
         LOYALTY_DRIVERS.map((driver) => [
@@ -590,6 +594,7 @@ function readFactions(saved: Json, path: string): FactionStandings {
       return [
         faction,
         {
+          ...(held.pushes === undefined ? {} : { pushes: readPushes(held.pushes, at + '.pushes') }),
           standing: whole(held.standing, `${at}.standing`, 0, 1000),
           effects: Object.fromEntries(
             FACTION_LEVERS.map((lever) => [lever, whole(effects[lever], `${at}.effects.${lever}`)]),
@@ -670,6 +675,12 @@ function optionOf(type: PendingDilemma['type'], value: unknown, path: string): s
   return id;
 }
 
+function readPushes(value: unknown, path: string): readonly Contribution[] {
+  return list(value, path, (line, at) => ({
+    label: text(line.label, at + '.label'),
+    amount: whole(line.amount, at + '.amount'),
+  }));
+}
 function readEffect(
   saved: Json,
   path: string,
@@ -687,6 +698,12 @@ function readEffect(
     case 'reserve':
     case 'regionGrain':
       return { kind, tonnes: whole(saved.tonnes, `${path}.tonnes`) };
+    case 'standing':
+      return {
+        kind,
+        faction: oneOf(saved.faction, path + '.faction', FACTIONS, 'a faction'),
+        permille: whole(saved.permille, path + '.permille'),
+      };
     case 'approval': {
       const permille = whole(saved.permille, `${path}.permille`);
       const regionId = regionOrNone(saved.regionId ?? null, `${path}.regionId`);

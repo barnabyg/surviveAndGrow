@@ -18,6 +18,103 @@ export const dilemmasBalance = {
    * serves a country of any size. Approval is in thousandths: it lands at once and fades.
    */
   dilemmas: {
+    farmersDemand: {
+      name: 'Grain guarantee',
+      title: 'Farmers ask for a guaranteed grain price',
+      story: 'Growers want millers to pay a minimum price. Workers fear dearer bread.',
+      conditions: { asker: 'farmers', belowPermille: 450, restQuarters: 8 },
+      options: [
+        {
+          id: 'grant',
+          label: 'Grant the demand',
+          effects: [
+            { kind: 'standing', faction: 'farmers', permille: 100 },
+            { kind: 'standing', faction: 'workers', permille: -60 },
+          ],
+        },
+        {
+          id: 'refuse',
+          label: 'Refuse the demand',
+          effects: [
+            { kind: 'standing', faction: 'farmers', permille: -60 },
+            { kind: 'standing', faction: 'workers', permille: 30 },
+          ],
+        },
+      ],
+    },
+    workersDemand: {
+      name: 'Paid leave',
+      title: 'Workers ask for paid leave',
+      story: 'Workers want employers to pay for days lost to illness. Business opposes the cost.',
+      conditions: { asker: 'workers', belowPermille: 450, restQuarters: 8 },
+      options: [
+        {
+          id: 'grant',
+          label: 'Grant the demand',
+          effects: [
+            { kind: 'standing', faction: 'workers', permille: 100 },
+            { kind: 'standing', faction: 'business', permille: -60 },
+          ],
+        },
+        {
+          id: 'refuse',
+          label: 'Refuse the demand',
+          effects: [
+            { kind: 'standing', faction: 'workers', permille: -60 },
+            { kind: 'standing', faction: 'business', permille: 30 },
+          ],
+        },
+      ],
+    },
+    businessDemand: {
+      name: 'Import duties',
+      title: 'Business asks to lift grain duties',
+      story: 'Millers want cheaper imports. Farmers fear being undercut.',
+      conditions: { asker: 'business', belowPermille: 450, restQuarters: 8 },
+      options: [
+        {
+          id: 'grant',
+          label: 'Grant the demand',
+          effects: [
+            { kind: 'standing', faction: 'business', permille: 100 },
+            { kind: 'standing', faction: 'farmers', permille: -60 },
+          ],
+        },
+        {
+          id: 'refuse',
+          label: 'Refuse the demand',
+          effects: [
+            { kind: 'standing', faction: 'business', permille: -60 },
+            { kind: 'standing', faction: 'farmers', permille: 30 },
+          ],
+        },
+      ],
+    },
+    armyDemand: {
+      name: 'Army housing',
+      title: 'The army demands priority housing',
+      story:
+        'Officers want the next public homes reserved for soldiers. Workers have waited years for them.',
+      conditions: { asker: 'army', restQuarters: 8 },
+      options: [
+        {
+          id: 'grant',
+          label: 'Grant the demand',
+          effects: [
+            { kind: 'standing', faction: 'army', permille: 100 },
+            { kind: 'standing', faction: 'workers', permille: -60 },
+          ],
+        },
+        {
+          id: 'refuse',
+          label: 'Refuse the demand',
+          effects: [
+            { kind: 'standing', faction: 'army', permille: -60 },
+            { kind: 'standing', faction: 'workers', permille: 30 },
+          ],
+        },
+      ],
+    },
     grainOffer: {
       name: 'Grain from a neighbour',
       title: 'A neighbour offers grain',

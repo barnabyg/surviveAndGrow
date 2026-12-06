@@ -15,7 +15,7 @@ import {
 import { DEFAULT_TERMS, playGame, summarise, type GameResult } from '../balance/batch';
 import { SCRIPTED_PLAYERS, withinRules } from '../balance/players';
 import { writeUp } from '../balance/report';
-import { tavaraAsShipped, testlandAsShipped } from './countries';
+import { withoutDemands, tavaraAsShipped, testlandAsShipped } from './countries';
 import {
   PLAY_THROUGH_PLAYERS,
   PLAY_THROUGH_SEED,
@@ -144,7 +144,8 @@ describe('the scripted players', () => {
   });
 
   it('include a sensible borrower that borrows to start the mine’s chain in Tavara', () => {
-    let game: GameState = createGame(tavaraAsShipped(), 1);
+    // Keep the original lending scenario. Demands can change the credit rating.
+    let game: GameState = createGame(withoutDemands(tavaraAsShipped()), 1);
     const started: string[] = [];
     const borrowed: Borrowing[] = [];
     for (let quarter = 0; quarter < 12 && game.outcome.status === 'playing'; quarter += 1) {

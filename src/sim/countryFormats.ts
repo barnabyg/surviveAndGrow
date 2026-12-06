@@ -18,7 +18,8 @@ import type { EventType, SiteType, Technology } from './vocabulary';
  * budget, which format 10 cannot name, format 12 added a neighbour's ambition, which format 11
  * cannot, and format 13 added a region's faction mix, which format 12 cannot.
  */
-export const COUNTRY_FORMAT_VERSION = 13;
+export const COUNTRY_FORMAT_VERSION = 14;
+export const DEMAND_FORMAT = 14;
 
 /**
  * The country file format that first lets a file give a region its faction mix. The regions of

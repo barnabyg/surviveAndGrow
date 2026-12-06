@@ -525,7 +525,7 @@ describe('a neighbour’s ambition in a country file', () => {
   const ambition = ['map', 'neighbours', 0, 'ambition'] as const;
 
   it('is a whole percentage from 0 to 100, held in thousandths', () => {
-    expect(COUNTRY_FORMAT_VERSION).toBe(13);
+    expect(COUNTRY_FORMAT_VERSION).toBe(14);
     const { mostAmbitionPercent } = balance.neighbours;
     expect(mostAmbitionPercent).toBe(100);
     const country = loadCountry(withValue(tavaraFile, ambition, 35));

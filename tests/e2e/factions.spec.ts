@@ -140,3 +140,27 @@ test('a first-time tip explains the factions once they move a region’s approva
   await endQuarters(page, 1);
   await expect(tipCard(page).getByRole('heading', { name: 'Factions' })).toHaveCount(0);
 });
+
+test('granting army housing moves both standings in the left column', async ({ page }) => {
+  await startGame(page, { countryFile: tavaraWith({ drought: [], dilemmas: { armyDemand: 1 } }) });
+  await decisions(page).getByRole('slider', { name: 'Defence' }).fill('0');
+  await decisions(page).getByRole('button', { name: 'Commit budget' }).click();
+  await endQuarters(page, 2);
+  const grant = page.getByRole('button', { name: /^Grant the demand/ });
+  await expect(grant).toContainText('Army loyalty in every region rises by 10.0 points');
+  await expect(grant).toContainText('Workers standing falls by 6.0 points');
+  await grant.click();
+  await endQuarters(page, 1);
+  await expect(standing(page, 'Army')).toContainText('Loyal');
+  for (const [name, amount] of [
+    ['Army', '+10.0 points'],
+    ['Workers', '−6.0 points'],
+  ] as const) {
+    await standing(page, name).click();
+    await expect(
+      factions(page)
+        .getByRole('table', { name: new RegExp(name, 'i') })
+        .getByRole('row', { name: /Army housing/ }),
+    ).toContainText(amount);
+  }
+});

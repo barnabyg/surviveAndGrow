@@ -24,31 +24,23 @@ it(`writes the kept save for save format ${SAVE_FORMAT_VERSION}`, () => {
   const file = path.join(import.meta.dirname, `format-${SAVE_FORMAT_VERSION}.json`);
   expect(existsSync(file), `${file} is already kept and must never be written again`).toBe(false);
 
-  // Tavara as it ships, with chance pinned: no drought and the teachers asking for a rise now
-  // and then. Format 17 added the factions: each region has a faction mix (country file format
-  // 13), farmers, workers and business each have a standing, and every region's approval
-  // carries a Factions effect. On seed 2026 the game spends $5.0m more on agriculture from its
-  // first quarter and keeps the rest of the budget it starts with, for three quarters. It is
-  // saved as Year 1 · Quarter 4 begins: the farmers have risen from 56.1% to 61.3% and are
-  // pleased, the workers and business have each lost ground, and the last report has the
-  // Factions line of approval split by faction.
+  // Format 18 keeps the answer to the army housing demand in both standings.
   const country = loadCountry({
     ...tavaraFile,
     regions: tavaraFile.regions.map((region) => ({ ...region, eventLikelihood: { drought: 0 } })),
-    dilemmaLikelihood: { teachersPay: 0.3 },
+    dilemmaLikelihood: { armyDemand: 1 },
   });
   const budget = {
     taxRatePercent: country.start.budget.taxRatePercent,
     spending: {
       ...country.start.budget.spending,
-      agriculture: country.start.budget.spending.agriculture + 50,
+      defence: 0,
     },
   };
   let game = createGame(country, 2026);
   let report: TurnReport | null = null;
   for (let quarter = 0; quarter < 3; quarter += 1) {
-    // Each dilemma is answered with its last option, which costs neither money nor food.
-    const dilemmaChoice = pendingDilemma(game)?.options.at(-1)?.id ?? null;
+    const dilemmaChoice = pendingDilemma(game)?.options.at(0)?.id ?? null;
     const decisions: Decisions = { budget, dilemmaChoice };
     const result = advanceQuarter(game, decisions);
     game = result.state;
@@ -57,18 +49,9 @@ it(`writes the kept save for save format ${SAVE_FORMAT_VERSION}`, () => {
       throw new Error(`The game ended: ${game.outcome.headline}`);
   }
   expect(game.date).toEqual({ year: 1, quarter: 4 });
-  expect(game.history.map((record) => record.standings?.farmers)).toEqual([561, 582, 599, 613]);
-  expect(factionsStatus(game).standings.map((each) => each.word)).toEqual([
-    'Pleased',
-    'Content',
-    'Content',
-    'Loyal',
-  ]);
-  expect(
-    report?.approval.contributions
-      .find((line) => line.label === 'Factions')
-      ?.parts?.map((part) => part.label),
-  ).toEqual(['Farmers', 'Workers', 'Business']);
-
+  expect(factionsStatus(game).standings.find((s) => s.faction === 'army')?.causes).toContainEqual({
+    label: 'Army housing',
+    amount: 100,
+  });
   writeFileSync(file, `${JSON.stringify(saveGame(game, report), null, 2)}\n`);
 });

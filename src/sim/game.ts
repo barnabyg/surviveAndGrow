@@ -163,6 +163,7 @@ export function resolveQuarter(
             foodReserve: food.foodReserve,
             regions,
             events,
+            factions: lived.factions.standings,
             dilemmasAnswered,
             worldPrices,
           },
@@ -367,6 +368,7 @@ function liveQuarter(
       sites,
     ),
     homesOf(state.country, state.regions),
+    answer.standingPushes,
   );
   // Strikes in force as the quarter began have already cut its revenue. The approval the
   // quarter leaves behind decides who strikes in the next.
@@ -390,6 +392,7 @@ function liveQuarter(
     state.regions,
     approval.regions,
     finances.spent.defence,
+    answer.standingPushes,
   );
   const { regions } = army;
   // Deterrence answers to what was spent on Defence too, and the neighbours to the tier the

@@ -70,6 +70,10 @@ const ways = {
   emergencyWorks: { chances: (dry: string) => ({ drought: { [dry]: 1 } }), budget: keep },
   strikeTalks: { chances: () => ({}), budget: harsh },
   teachersPay: { chances: () => ({}), budget: keep },
+  farmersDemand: { chances: () => ({}), budget: austere },
+  workersDemand: { chances: () => ({}), budget: harsh },
+  businessDemand: { chances: () => ({}), budget: harsh },
+  armyDemand: { chances: () => ({}), budget: austere },
   donorGrant: { chances: () => ({}), budget: ruinous },
 } satisfies Record<
   DilemmaType,
@@ -106,6 +110,17 @@ const region = (game: GameState, regionId: string) => {
 };
 
 describe.each(countries)('a dilemma in $name', ({ file, dry }) => {
+  it('granting the workers demand pleases workers at the expense of business, then fades', () => {
+    const { game } = reach('workersDemand', file, dry);
+    const answer = (dilemmaChoice: string) =>
+      advanceQuarter(game, { budget: game.budget, dilemmaChoice }).state;
+    const grant = answer('grant');
+    const refuse = answer('refuse');
+    expect(grant.factions.workers.standing).toBeGreaterThan(refuse.factions.workers.standing);
+    expect(grant.factions.business.standing).toBeLessThan(refuse.factions.business.standing);
+    const next = advanceQuarter(grant, { budget: grant.budget }).state;
+    expect(next.factions.business.pushes?.[0]?.amount).toBe(-48);
+  });
   it('arises as a quarter begins and waits for the player to choose', () => {
     const start = createGame(withChances(file, { dilemmas: { teachersPay: 1 } }), 5);
     expect(pendingDilemma(start)).toBe(null);
@@ -551,6 +566,10 @@ describe('dilemma likelihoods in a country file', () => {
       strikeTalks: 0.4,
       teachersPay: 0.08,
       donorGrant: 0.3,
+      farmersDemand: 0.15,
+      workersDemand: 0.15,
+      businessDemand: 0.15,
+      armyDemand: 0.15,
     });
     expect(testlandAsShipped().dilemmaLikelihood).toMatchObject({
       emergencyWorks: 0.5,
@@ -560,6 +579,13 @@ describe('dilemma likelihoods in a country file', () => {
     expect(Object.keys(testlandAsShipped().dilemmaLikelihood)).toEqual([...DILEMMA_TYPES]);
   });
 
+  it('keeps demands out of earlier files', () => {
+    const older = { ...tavaraFile, formatVersion: 13, dilemmaLikelihood: { teachersPay: 1 } };
+    expect(loadCountry(older).dilemmaLikelihood.armyDemand).toBe(0);
+    expect(faultsOf({ ...older, dilemmaLikelihood: { armyDemand: 1 } })).toEqual([
+      'dilemmaLikelihood.armyDemand needs country file format 14 or later.',
+    ]);
+  });
   it('may be left out altogether', () => {
     expect(loadCountry(without(tavaraFile, ['dilemmaLikelihood'])).dilemmaLikelihood).toEqual(
       Object.fromEntries(DILEMMA_TYPES.map((type) => [type, 0])),
