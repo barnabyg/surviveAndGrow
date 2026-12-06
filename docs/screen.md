@@ -5,8 +5,8 @@ What each part of the screen shows and does, as built. The rules the game plays 
 
 - **Tour** in the top bar opens a guided tour of the screen in a game in play. A step at a time,
   it shades the screen but for one part of it, drawn round with a thick outline, and says beside
-  it what that part is for: the vital signs, the end-quarter button, the left column, the lenses,
-  the map, a region marked for a survey, the timeline and legend, and each decision panel,
+  it what that part is for: the vital signs including army loyalty, the end-quarter button,
+  the left column including factions, the lenses including Threats, a neighbour, the map, a region marked for a survey, the timeline and legend, and each decision panel,
   research among them. It says how far through it is, and
   Back, Next (or the arrow keys) and End tour (or Escape) move through it. A part not on screen,
   such as the dilemma panel with no dilemma waiting, or the mark of a region to survey once none

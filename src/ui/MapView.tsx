@@ -414,11 +414,12 @@ export function MapView(props: MapViewProps) {
 
       {/* Each neighbour's name, what it intends and its border, under the trade routes, so a
           crossing is never covered by the border it stands on. */}
-      {country.map.neighbours.map((neighbour) => {
+      {country.map.neighbours.map((neighbour, index) => {
         const status = neighbourStatuses.get(neighbour.id);
         return (
           status && (
             <NeighbourMark
+              first={index === 0}
               key={neighbour.id}
               neighbour={neighbour}
               status={status}

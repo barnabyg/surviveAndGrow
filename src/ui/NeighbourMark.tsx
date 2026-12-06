@@ -31,6 +31,7 @@ interface NeighbourMarkProps {
   readonly incident: IncidentStatus | null;
   readonly palette: MapPalette;
   readonly labelInk: string;
+  readonly first: boolean;
   readonly selected: boolean;
   readonly onSelect: (neighbourId: string) => void;
 }
@@ -101,6 +102,7 @@ export function NeighbourMark(props: NeighbourMarkProps) {
       tabIndex={0}
       aria-label={neighbourDescription(status, incident)}
       aria-pressed={selected}
+      data-tour={props.first ? 'neighbour' : undefined}
       data-intention={intention}
       data-incident={incident === null ? undefined : incident.inForce ? 'in-force' : 'announced'}
       onClick={() => {

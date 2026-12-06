@@ -59,6 +59,14 @@ main figures from the balance values and fails if this file, [playing.md](playin
   prosperity over the whole game, and each term in turn with prosperity at its start and end. From
   it you can replay the same game or start a new one.
 
+## Learning the game
+
+**Tour** walks the screen in order. It points out national army loyalty and what Defence buys,
+the faction standings, the Threats lens and a neighbour whose intentions you can inspect.
+First-time tips explain a slipping army, a watchful or hostile neighbour, an announced incident
+and factions moving approval. Dismiss each once with **Got it**. **Tips off** silences them
+all. Turning tips back on lets them appear afresh.
+
 ## The map and its lenses
 
 Country shows terrain. Food, Approval, Living standards and Infrastructure shade each region
@@ -637,8 +645,11 @@ The scale above the map gives the boundaries. The chosen lens follows each new q
   loyalty is on course to fall below 30% and stay there. It ends the game, so it is listed
   however small the chance. Its line says where national army loyalty stands, how long the army
   has plotted, when it would take power, and what is spent on Defence against what the army
-  expects. Raising Defence in the budget takes it off the list as soon as the quarters ahead no
-  longer end in one. While a mine earns, a coup that only a slump in the world ore price would
+  expects. When unrest pulls loyalty down, the warning names the strikes or protests and any
+  border incident in those regions that has hit approval. If unrest would start the count
+  inside the forecast but the takeover lies beyond it, **Coup risk: plotting begins** gives the
+  likelihood of plotting. The coup still depends on how long the army stays there. Raising
+  Defence enough to avert both clears the warning. While a mine earns, a coup that only a slump in the world ore price would
   bring, through a treasury that cuts Defence with the rest of the budget, is listed as unlikely.
 - A neighbour turning hostile is listed, with how likely it is, for each neighbour not yet
   hostile that would be within the four quarters on your decisions as they are: because

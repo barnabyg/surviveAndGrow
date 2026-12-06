@@ -126,7 +126,7 @@ test('a budget that favours farmers is forecast for each faction, happens as for
 test('a first-time tip explains the factions once they move a region’s approval noticeably', async ({
   page,
 }) => {
-  await startGame(page, { countryFile: tavaraWithFactions(), tips: true });
+  await startGame(page, { countryFile: tavaraWithFactions() });
   await expect(tipCard(page)).toHaveCount(0);
 
   // Agriculture at the most the slider allows is a share the farmers notice: within the year
@@ -134,6 +134,8 @@ test('a first-time tip explains the factions once they move a region’s approva
   await agriculture(page).fill('20');
   await decisions(page).getByRole('button', { name: 'Commit budget' }).click();
   await endQuarters(page, 3);
+  await expect(tipCard(page)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Tips off' }).click();
   await expect(tipCard(page).getByRole('heading', { name: 'Factions' })).toBeVisible();
   await expect(tipCard(page)).toContainText('no budget pleases them all');
   await tipCard(page).getByRole('button', { name: 'Got it' }).click();

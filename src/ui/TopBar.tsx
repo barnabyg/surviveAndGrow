@@ -412,6 +412,7 @@ export function TopBar(props: TopBarProps) {
         </VitalSign>
         <VitalSign
           label="Army loyalty"
+          tourTarget="army"
           value={formatPercent(army.loyalty)}
           figure={report?.armyLoyalty ?? null}
           formatChange={formatSignedPoints}

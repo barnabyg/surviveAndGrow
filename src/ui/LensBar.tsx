@@ -32,6 +32,7 @@ export function LensBar({ game, lens, onChange }: LensBarProps) {
         {LENSES.map((option) => (
           <button
             key={option}
+            data-tour={option === 'threats' ? 'threats' : undefined}
 
             type="button"
             className="lens-bar__button"

@@ -3,6 +3,7 @@ import type { Contribution, Figure } from '../sim';
 import './VitalSign.css';
 
 interface VitalSignProps {
+  readonly tourTarget?: string;
   readonly label: string;
   readonly value: string;
   /** The unit the value is counted in, when it is not part of the value itself. */
@@ -47,6 +48,7 @@ export function VitalSign(props: VitalSignProps) {
   return (
     <div
       className="vital"
+      data-tour={props.tourTarget}
       role="group"
       aria-label={label}
       title={[remark?.text, note].filter((text) => text !== undefined).join(' · ') || undefined}

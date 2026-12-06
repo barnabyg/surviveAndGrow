@@ -84,6 +84,14 @@ test('the tour explains surveys on the map and research in its tab, in screen or
   };
   await tourButton(page).click();
 
+  await walkTo('Defence and army loyalty');
+  await expect(tour(page)).toContainText('coup');
+  await walkTo('Factions');
+  await walkTo('Threats lens');
+  await expect(tour(page)).toContainText('plotting');
+  await walkTo('Neighbours');
+  await expect(tour(page)).toContainText('deterrence');
+
   // Surveys come straight after the map they are started from, at the first magnifying glass
   // on it: Salt Coast is the first region of Tavara that may hide a deposit.
   await walkTo('The map');

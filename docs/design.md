@@ -5,7 +5,7 @@ Phase 5 (research) are built and balanced, with two exceptions. Phase 4's two ta
 price shocks were not met by values alone, and the owner accepted them as unmet on 2026-11-21
 (see `docs/balance/phase-4.md`). Phase 5's target that surveying be worth it on average was not
 met by values alone either, and the owner accepted it as unmet on 2026-11-23 (see
-`docs/balance/phase-5.md`). Last updated 2026-11-23.
+`docs/balance/phase-5.md`). Phase 6 balance is pending. Last updated 2026-12-06.
 
 This document holds the intent and the phase plan. The rules as built, with their figures, are in
 [rules.md](rules.md), which is the one place they are stated in full.
@@ -75,7 +75,7 @@ Prosperity, tiers and people.
 ## 4. Systems
 
 - **Economy and budget.** A tax rate and a small set of spending areas (agriculture, food relief,
-  health, education, security, defence from Phase 6, upkeep). Revenue comes from tax on output. Underfunded upkeep makes
+  health, education, security, defence, upkeep). Revenue comes from tax on output. Underfunded upkeep makes
   infrastructure decay, newest sites first, so standing still loses. Rules: rules.md, The
   quarter and the budget, and Building.
 - **Food.** Each region's harvest is moved by weather and drought and feeds a national reserve, with
@@ -125,7 +125,8 @@ Prosperity, tiers and people.
   for a set number of quarters running; a quarter above plotting starts the count afresh.
   Nothing is rolled, and it is checked before the election and the win. The top bar counts the
   quarters left, the report says so each quarter, and the risks ahead list it before any quarter
-  in which it could come. Rules: rules.md, Elections, winning and the end of a game.
+  in which it could come. When unrest starts the count, the warning traces the fall in loyalty
+  back through strikes or protests to any border incident that hit approval there. Rules: rules.md, Elections, winning and the end of a game.
 
 - **Neighbours and deterrence** (Phase 6): each neighbour has an ambition, from the country
   file, and Defence spending builds deterrence against it, one national figure that moves
@@ -197,14 +198,14 @@ A region map, not a tile grid: six to eight hand-authored regions drawn as styli
 
 Designed for 2560 x 1440 or larger, in three columns split by purpose. The top bar holds the vital
 signs, always visible: treasury, debt with its burden, credit rating, food reserve, approval,
-prosperity against target, and time to the election, beside the end-quarter button. Each figure
+army loyalty and its coup countdown, prosperity against target, and time to the election, beside the end-quarter button. Each figure
 but the rating and the election has a short trend line, and during austerity the bar also counts
 down the quarters it has left. At the bar's end are **Tour**, a guided tour of the screen, and
 **Tips on/off**, the first-time tips that explain a mechanic when it first appears; the start
 screen's **Tutorial** starts a fixed tutorial game whose lessons walk through its first year. The
 left column says what is happening: reports, risks ahead
-with likelihoods, living standards by region and an approval chart. The centre holds the map, its
-lenses and the selected site's card, over the term timeline of 20 quarters to the election with
+with likelihoods, living standards and loyalty by region, faction standings and an approval chart.
+The centre holds the map, its lenses and the selected region, site, route or neighbour’s card, over the term timeline of 20 quarters to the election with
 harvests, projects and bond maturities marked. The right column is what you do: pinned at its
 top, any dilemma waiting and the quarter ahead (balance, treasury, approval, food reserve and the
 election forecast); below it, tabs for the budget sliders with a live projection, projects
@@ -249,7 +250,7 @@ Each phase delivers a complete, playable game and adds one main new decision.
 | 3. Borrow | Loans, bonds, credit rating, debt service, bailout with forced austerity | Something worth borrowing for, and a way to overreach |
 | 4. Feed and trade | Crop yields, imports and exports at moving world prices, trade links (border crossings and ports) on the map (the national reserve, grain stores and famine stages came early, in Phase 1) | External shocks test the economy you built |
 | 5. Research | Technology tree, surveys and new site types | Long-run strategy and replay value |
-| 6. Threats | Factions, coup risk, neighbours with ambitions, unrest and army loyalty by region | Late-game pressure on a state worth taking |
+| 6. Threats | Faction demands, Defence, regional loyalty and unrest, coups, deterrence, border incidents and the Threats lens | Late-game pressure on a state worth taking |
 
 Phase 1 site types pay off within one term: an irrigation scheme, a farm road and a grain store.
 

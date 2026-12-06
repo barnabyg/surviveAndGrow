@@ -355,7 +355,10 @@ function playRun(country: () => Country, seeds: readonly number[], decide: Idler
       const inTime = states.slice(-1 - riskHorizonQuarters, -1);
       expect(inTime.length).toBeGreaterThan(0);
       for (const game of inTime) {
-        const warned = ofKind(risksIn(game), 'coup');
+        // A warning that plotting might begin is too weak once the takeover is in reach.
+        const warned = risksIn(game).find(
+          (risk) => risk.kind === 'coup' && risk.headline === 'Coup',
+        );
         expect(warned, `seed ${seed}, ${game.date.year}/${game.date.quarter}`).toBeDefined();
       }
       continue;
