@@ -82,6 +82,15 @@ damages them has begun (`upkeep.ts`), checks for collapse (`collapse.ts`) and th
 victory (`victory.ts`), may put a new dilemma, records the vital signs (`history.ts`), and compiles
 the report (`report.ts`), whose entries keep that order.
 
+### How threats reach the risks ahead
+
+The order above matters. A neighbour left hostile in step 8 can keep an announced incident
+alive in step 9. In the quarter it begins, its approval blow lands in step 6 alongside the
+effects of faction standings. The unrest left there feeds straight into loyalty in step 7.
+Only national plotting advances the coup count. The forecast plays those same steps.
+`coupRisk` in `threatRisks.ts` distinguishes a takeover inside the forecast from unrest starting
+the count inside it, and traces a projected course to name the affected regions and incidents.
+
 ## Projects and their targets
 
 A project names its target, what it is for (`ProjectTarget` in `projects.ts`): a site, built on, a

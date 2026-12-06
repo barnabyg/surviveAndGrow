@@ -87,6 +87,49 @@ function underDefended(name: string, quarters = 18) {
   return play(createGame(established(name), 7), quarters, lean);
 }
 
+it('warns when an incident tips the army into plotting on unchanged Defence', () => {
+  const start = createGame(established('Tavara'), 18);
+  const budget = budgetFrom(start.budget, { taxRatePercent: 40, spending: { defence: 10 } });
+  const { states } = play(start, 18, () => budget);
+  const announced = states[12];
+  const due = states[14];
+  if (!announced || !due) throw new Error('The game ended before the incident');
+  const warning = (game: GameState) =>
+    risksAhead(game, steward(game, budget)).find((risk) => risk.kind === 'coup');
+  // The announcement puts plotting inside the forecast before the coup itself is in reach.
+  expect(warning(announced)?.reason).toContain('Border incident with Voskar');
+  expect(warning(due)).toMatchObject({ likelihood: 'almostCertain', withinQuarters: 4 });
+  expect(warning(due)?.reason).toMatch(
+    /Border incident with Voskar.*approval.*protests.*Korr Highlands.*loyalty/,
+  );
+  const aftermath = states[15];
+  if (!aftermath) throw new Error('The game ended as the incident began');
+  expect(warning(aftermath)?.reason).toContain('Border incident with Voskar');
+  // A border incident is no explanation if the same regions would already
+  // be protesting without its blow to approval.
+  const deep = {
+    ...due,
+    regions: due.regions.map((region) => ({
+      ...region,
+      approval: 0,
+      unrest: 'protests' as const,
+      approvalEffects: { ...region.approvalEffects, tax: -1000 },
+    })),
+  };
+  expect(warning(deep)?.reason).toContain('Regional unrest');
+  expect(warning(deep)?.reason).not.toContain('Voskar');
+  // Without the incident, unrest alone starts the count a quarter later. The coup
+  // then lies outside the forecast and the warning distinguishes the two.
+  const without = { ...due, borderIncidents: [] };
+  expect(warning(without)).toMatchObject({
+    headline: 'Coup risk: plotting begins',
+    withinQuarters: 2,
+  });
+  expect(warning(without)?.reason).not.toContain('Voskar');
+  expect(play(without, 4, () => budget).states.at(-1)?.outcome.status).toBe('playing');
+  expect(states.at(-1)?.outcome).toMatchObject({ status: 'lost', cause: 'coup' });
+});
+
 describe.each(bothCountries)('a border incident in %s', (name) => {
   it('is announced only by a hostile neighbour, with notice, closes its crossings and cuts its border regions’ output for a set time, and is not met when Defence was raised in time', () => {
     const { states, reports } = underDefended(name);

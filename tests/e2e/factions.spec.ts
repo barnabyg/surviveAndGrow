@@ -126,7 +126,7 @@ test('a budget that favours farmers is forecast for each faction, happens as for
 test('a first-time tip explains the factions once they move a region’s approval noticeably', async ({
   page,
 }) => {
-  await startGame(page, { countryFile: tavaraWithFactions(), tips: true });
+  await startGame(page, { countryFile: tavaraWithFactions() });
   await expect(tipCard(page)).toHaveCount(0);
 
   // Agriculture at the most the slider allows is a share the farmers notice: within the year
@@ -134,9 +134,35 @@ test('a first-time tip explains the factions once they move a region’s approva
   await agriculture(page).fill('20');
   await decisions(page).getByRole('button', { name: 'Commit budget' }).click();
   await endQuarters(page, 3);
+  await expect(tipCard(page)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Tips off' }).click();
   await expect(tipCard(page).getByRole('heading', { name: 'Factions' })).toBeVisible();
   await expect(tipCard(page)).toContainText('no budget pleases them all');
   await tipCard(page).getByRole('button', { name: 'Got it' }).click();
   await endQuarters(page, 1);
   await expect(tipCard(page).getByRole('heading', { name: 'Factions' })).toHaveCount(0);
+});
+
+test('granting army housing moves both standings in the left column', async ({ page }) => {
+  await startGame(page, { countryFile: tavaraWith({ drought: [], dilemmas: { armyDemand: 1 } }) });
+  await decisions(page).getByRole('slider', { name: 'Defence' }).fill('0');
+  await decisions(page).getByRole('button', { name: 'Commit budget' }).click();
+  await endQuarters(page, 2);
+  const grant = page.getByRole('button', { name: /^Grant the demand/ });
+  await expect(grant).toContainText('Army loyalty in every region rises by 10.0 points');
+  await expect(grant).toContainText('Workers standing falls by 6.0 points');
+  await grant.click();
+  await endQuarters(page, 1);
+  await expect(standing(page, 'Army')).toContainText('Loyal');
+  for (const [name, amount] of [
+    ['Army', '+10.0 points'],
+    ['Workers', '−6.0 points'],
+  ] as const) {
+    await standing(page, name).click();
+    await expect(
+      factions(page)
+        .getByRole('table', { name: new RegExp(name, 'i') })
+        .getByRole('row', { name: /Army housing/ }),
+    ).toContainText(amount);
+  }
 });

@@ -15,7 +15,7 @@ import {
 import { DEFAULT_TERMS, playGame, summarise, type GameResult } from '../balance/batch';
 import { SCRIPTED_PLAYERS, withinRules } from '../balance/players';
 import { writeUp } from '../balance/report';
-import { tavaraAsShipped, testlandAsShipped } from './countries';
+import { withoutDemands, tavaraAsShipped, testlandAsShipped } from './countries';
 import {
   PLAY_THROUGH_PLAYERS,
   PLAY_THROUGH_SEED,
@@ -113,7 +113,18 @@ function expectTradeOfItsKind(result: GameResult, name: string): void {
 }
 
 describe('the scripted players', () => {
-  it('are the eleven the balance is judged by', () => {
+  it('budgets differently for the army and neighbours', () => {
+    const game = createGame(tavaraAsShipped(), 1);
+    const spends = (name: string) => playerNamed(name).decide(game).budget.spending.defence;
+    expect(spends('No defence')).toBe(0);
+    expect(spends('Loyal army')).toBeGreaterThan(0);
+    expect(spends('Deterrence')).toBeGreaterThanOrEqual(spends('Loyal army'));
+    const richer = { ...game, tier: 'industrialising' as const };
+    expect(playerNamed('Deterrence').decide(richer).budget.spending.defence).toBeGreaterThan(
+      spends('Loyal army'),
+    );
+  });
+  it('are the fifteen the balance is judged by', () => {
     expect(SCRIPTED_PLAYERS.map((player) => player.name)).toEqual([
       'Does nothing',
       'Popularity',
@@ -126,6 +137,10 @@ describe('the scripted players', () => {
       'Improver',
       'Unlocker',
       'Prospector',
+      'No defence',
+      'Loyal army',
+      'Deterrence',
+      'Workers first',
     ]);
   });
 
@@ -144,7 +159,8 @@ describe('the scripted players', () => {
   });
 
   it('include a sensible borrower that borrows to start the mine’s chain in Tavara', () => {
-    let game: GameState = createGame(tavaraAsShipped(), 1);
+    // Keep the original lending scenario. Demands can change the credit rating.
+    let game: GameState = createGame(withoutDemands(tavaraAsShipped()), 1);
     const started: string[] = [];
     const borrowed: Borrowing[] = [];
     for (let quarter = 0; quarter < 12 && game.outcome.status === 'playing'; quarter += 1) {
@@ -200,6 +216,14 @@ describe.each(shipped)('a scripted player in %s', (land, country) => {
         const result = playGame(country(), seed, decide);
         const { termQuarters } = electionStatus(createGame(country(), seed));
 
+        if (name === 'Workers first') {
+          expect(result.demands.workersDemand.refused).toBe(0);
+          expect(
+            result.demands.armyDemand.granted +
+              result.demands.businessDemand.granted +
+              result.demands.farmersDemand.granted,
+          ).toBe(0);
+        }
         expect(ENDINGS).toContain(result.ending);
         expect(result.quarters).toBeGreaterThan(0);
         expect(result.quarters).toBeLessThanOrEqual(DEFAULT_TERMS * termQuarters);

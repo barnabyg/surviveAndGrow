@@ -1,3 +1,7 @@
+import { unrestWithEvents } from './approval';
+import { stepTowards } from './arithmetic';
+import { balance } from './balance';
+import { expectationsIn } from './tiers';
 import { armyLoyaltyStatus } from './army';
 import {
   borderIncidentStatuses,
@@ -5,20 +9,22 @@ import {
   couldAnnounce,
   incidentChance,
   incidentHeadline,
+  incidentPushes,
   incidentWouldDo,
   type IncidentStatus,
 } from './borderIncidents';
 import { revenueOf, type Budget } from './budget';
 import { quarterNumber } from './calendar';
+import { regionName } from './country';
 import { coupStatus } from './coup';
 import { deterrenceStatus, hostileBelowIn, intentionOf } from './deterrence';
 import { oreRise, oreSlumpRisk } from './financeRisks';
 import { likelihoodOf, typicalOf, weigh, when, type Path, type Scope } from './riskScope';
 import type { Risk } from './risks';
-import type { GameState } from './state';
-import { articleFor, formatMoney, formatPercent, formatQuarters } from './text';
+import type { GameState, RegionState } from './state';
+import { articleFor, formatMoney, formatPercent, formatQuarters, listed } from './text';
 import type { Money } from './types';
-import { TIER_NAMES } from './vocabulary';
+import { TIER_NAMES, UNREST_KINDS } from './vocabulary';
 
 /*
  * The risks of force: a coup, a neighbour turning hostile and a border incident. `risksAhead`
@@ -48,12 +54,16 @@ export function coupRisk(scope: Scope, budget: Budget): Risk[] {
   if (finding === null) {
     // What a mine's chain pays in tax falls with the world ore price, and a treasury that
     // cannot cover the budget cuts Defence with every other area.
-    return oreSlumpRisk(scope, taken, (quarter, slump) => ({
+    const slumpRisk = oreSlumpRisk(scope, taken, (quarter, slump) => ({
       kind: 'coup',
       headline: 'Coup',
       reason: `${slump}, and Defence would be cut with the rest of the budget: the army would take power ${when(quarter)}. ${stands.defence}`,
     }));
+    if (slumpRisk.length > 0) return slumpRisk;
+    return plottingRisk(scope, stands);
   }
+  const path = witness(scope, taken, finding.soonest);
+  const chain = unrestChain(scope.state, path);
   const takes = `the army takes power ${when(finding.soonest)}`;
   const course = finding.sure
     ? `As things stand ${takes}.`
@@ -64,8 +74,121 @@ export function coupRisk(scope: Scope, budget: Budget): Risk[] {
       kind: 'coup',
       likelihood: likelihoodOf(finding.chance) ?? 'remote',
       headline: 'Coup',
-      reason: `${stands.loyalty} ${course} ${stands.defence}`,
+      reason: `${chain}${stands.loyalty(path)} ${course} ${stands.defence}`,
       withinQuarters: finding.soonest + 1,
+    },
+  ];
+}
+
+// Explain a warning from a course that actually reaches it, preferring ordinary weather.
+function witness(scope: Scope, shows: (path: Path) => number | null, soonest: number): Path {
+  const ordinary = typicalOf(scope.courses);
+  if (shows(ordinary) === soonest) return ordinary;
+  return (
+    scope.courses.flatMap((course) => course.paths).find((path) => shows(path) === soonest) ?? []
+  );
+}
+
+function unrestWeighs(region: RegionState): boolean {
+  return region.unrest !== 'calm' && region.armyLoyaltyEffects.unrest < 0;
+}
+
+// Hold all other approval drivers fixed. Follow the difference made by one
+// incident in the combined events driver, even after its crossings reopen.
+function worsensUnrest(
+  start: GameState,
+  path: Path,
+  incident: IncidentStatus,
+  id: string,
+): boolean {
+  const fade = (value: number) =>
+    value + stepTowards(value, 0, balance.approval.adjustPermillePerQuarter);
+  const elapsed = quarterNumber(start.date) - quarterNumber(incident.begins);
+  let relief = 0;
+  if (elapsed > 0) {
+    // Before the forecast the game retains the combined events total only.
+    // Bound the remaining difference from below. Rounding towards zero can
+    // lose one extra unit when the two totals straddle zero.
+    relief = -incident.approvalPermille;
+    for (let age = 1; age < elapsed && relief > 0; age++) relief = Math.max(0, fade(relief) - 1);
+  }
+  let previous = start;
+  for (const game of [start, ...path.map((q) => q.state)]) {
+    const region = game.regions.find((r) => r.id === id);
+    const prior = previous.regions.find((r) => r.id === id);
+    if (!region || !prior) return false;
+    if (game !== start) {
+      const events = prior.approvalEffects.events;
+      relief = fade(events + relief) - fade(events);
+      const hit = incidentPushes(previous).find(
+        (push) => push.regionId === id && push.label === incident.headline,
+      );
+      if (hit) relief -= hit.permille;
+    }
+    if (
+      relief > 0 &&
+      region.unrest !== 'calm' &&
+      unrestWithEvents(
+        region,
+        region.approvalEffects.events + relief,
+        expectationsIn(game.tier, game.startingTier),
+      ) !== region.unrest
+    )
+      return true;
+    previous = game;
+  }
+  return false;
+}
+
+function unrestChain(start: GameState, path: Path): string {
+  const first = path.findIndex((q) => q.state.plottingQuarters > 0);
+  const plotting = path[first]?.state;
+  if (!plotting) return '';
+  const troubled = plotting.regions.filter(unrestWeighs);
+  if (troubled.length === 0) return '';
+  const untilPlotting = path.slice(0, first + 1);
+  const incidents = borderIncidentStatuses(start).filter((incident) =>
+    troubled.some(
+      (region) =>
+        incident.regionIds.includes(region.id) &&
+        worsensUnrest(start, untilPlotting, incident, region.id),
+    ),
+  );
+  const cause = incidents
+    .map((incident) => incident.headline + ' lowers approval enough to worsen unrest. ')
+    .join('');
+  const places = UNREST_KINDS.flatMap((kind) => {
+    const names = troubled
+      .filter((region) => region.unrest === kind)
+      .map((region) => regionName(start.country, region.id));
+    return names.length ? [kind + ' in ' + listed(names)] : [];
+  });
+  return cause + 'Regional unrest (' + listed(places) + ') pulls national army loyalty down. ';
+}
+
+// Unrest can start the count inside the forecast even when the takeover lies beyond it.
+// In that case the likelihood and date describe plotting, and the coup is conditional.
+function plottingRisk(scope: Scope, stands: ReturnType<typeof armyWords>): Risk[] {
+  if (scope.state.plottingQuarters > 0) return [];
+  const starts = (path: Path) => {
+    const first = path.slice(0, scope.watched).findIndex((q) => q.state.plottingQuarters > 0);
+    return first >= 0 && path[first]?.state.regions.some(unrestWeighs) ? first : null;
+  };
+  const finding = weigh(scope, starts);
+  if (!finding) return [];
+  const path = witness(scope, starts, finding.soonest);
+  const chain = unrestChain(scope.state, path);
+  return [
+    {
+      kind: 'coup',
+      headline: 'Coup risk: plotting begins',
+      likelihood: likelihoodOf(finding.chance) ?? 'remote',
+      withinQuarters: finding.soonest + 1,
+      reason:
+        chain +
+        stands.loyalty(path) +
+        ' The likelihood is for plotting to begin with unrest. ' +
+        stands.defence,
     },
   ];
 }
@@ -81,17 +204,16 @@ function armyWords(scope: Scope, budget: Budget) {
     const counted =
       coup.held === 0 ? '' : `, and has ended ${formatQuarters(coup.held)} running there`;
     return {
-      loyalty: `National army loyalty is ${formatPercent(army.loyalty)}, below the ${mark} where the army plots${counted}; ${formatQuarters(coup.needed)} of it running bring a coup.`,
+      loyalty: () =>
+        `National army loyalty is ${formatPercent(army.loyalty)}, below the ${mark} where the army plots${counted}; ${formatQuarters(coup.needed)} of it running bring a coup.`,
       defence,
     };
   }
-  // When it first plots is read off the course with ordinary weather and no new event.
-  const plots = typicalOf(scope.courses).findIndex(
-    (resolved) => resolved.state.plottingQuarters > 0,
-  );
-  const from = plots === -1 ? '' : ` ${when(plots)}`;
   return {
-    loyalty: `National army loyalty, now ${formatPercent(army.loyalty)}, is on course to fall below the ${mark} where the army plots${from}; ${formatQuarters(coup.needed)} of that running bring a coup.`,
+    loyalty: (path: Path) => {
+      const plots = path.findIndex((resolved) => resolved.state.plottingQuarters > 0);
+      return `National army loyalty, now ${formatPercent(army.loyalty)}, is on course to fall below the ${mark} where the army plots ${when(plots)}; ${formatQuarters(coup.needed)} of that running bring a coup.`;
+    },
     defence,
   };
 }

@@ -20,7 +20,7 @@ import type { RngState } from './rng';
 import type { SiteSchedule } from './timeline';
 import type { TradeOrder, WorldPrices } from './trade';
 import type { RouteCarriage } from './tradeRoutes';
-import type { Figure, GameDate, Money, Range } from './types';
+import type { Contribution, Figure, GameDate, Money, Range } from './types';
 import type {
   CivilFaction,
   CreditRating,
@@ -73,6 +73,7 @@ export interface RegionState {
    */
   readonly armyLoyalty: number;
   /** What each driver now adds to or takes from the region's army loyalty, in thousandths. */
+  readonly armyPushes?: readonly Contribution[];
   readonly armyLoyaltyEffects: ArmyLoyaltyEffects;
 }
 

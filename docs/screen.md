@@ -5,8 +5,8 @@ What each part of the screen shows and does, as built. The rules the game plays 
 
 - **Tour** in the top bar opens a guided tour of the screen in a game in play. A step at a time,
   it shades the screen but for one part of it, drawn round with a thick outline, and says beside
-  it what that part is for: the vital signs, the end-quarter button, the left column, the lenses,
-  the map, a region marked for a survey, the timeline and legend, and each decision panel,
+  it what that part is for: the vital signs including army loyalty, the end-quarter button,
+  the left column including factions, the lenses including Threats, a neighbour, the map, a region marked for a survey, the timeline and legend, and each decision panel,
   research among them. It says how far through it is, and
   Back, Next (or the arrow keys) and End tour (or Escape) move through it. A part not on screen,
   such as the dilemma panel with no dilemma waiting, or the mark of a region to survey once none
@@ -87,6 +87,8 @@ What each part of the screen shows and does, as built. The rules the game plays 
   infrastructure access, from none upwards; one site in use moves a region up a step. Where a
   technology known raises a region's access, through the power it is brought, the region's
   figure names it, and its description says what the access would be without it. The
+  Threats lens gives each region’s army loyalty, with dots for restless and bars for plotting,
+  keeps the unrest hatching and shades neighbours by intention. The
   infrastructure lens also marks every link missing from a chain, ringed, with no site picked
   out, so you can see what each region has built and what it still lacks. It marks the trade
   links too: every port not yet in use has a dotted shipping lane tagged "✕ Missing trade link",

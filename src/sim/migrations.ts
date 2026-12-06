@@ -24,7 +24,7 @@ import { TIERS, type LastingService, type Tier } from './vocabulary';
  * a later release must still load a save written in any earlier version. Changing what a
  * save holds means raising this number and adding a migration below, never editing in place.
  */
-export const SAVE_FORMAT_VERSION = 17;
+export const SAVE_FORMAT_VERSION = 18;
 
 /** Lifts a save written in one format version to the version after it. */
 export type SaveMigration = (older: Json) => Json;
@@ -50,6 +50,8 @@ export const MIGRATIONS: Readonly<Record<number, SaveMigration>> = {
   14: fromFormat14,
   15: fromFormat15,
   16: fromFormat16,
+  // Format 18 adds optional outstanding pushes. Their absence means no demand was answered.
+  17: (older) => ({ ...older, formatVersion: 18 }),
 };
 
 /**

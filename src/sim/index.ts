@@ -45,7 +45,7 @@ export {
   type ArmyLoyaltyStatus,
   type RegionArmyLoyalty,
 } from './army';
-export { type Budget } from './budget';
+export { revenueOf, type Budget } from './budget';
 export { missedPaymentMeans } from './bailout';
 export {
   austerityStatus,
@@ -304,6 +304,7 @@ export {
   DEBT_KIND_NAMES,
   DEBT_KINDS,
   DEBT_SCHEDULES,
+  DEMANDS,
   DILEMMA_TYPES,
   FACTION_LEVER_NAMES,
   FACTION_LEVERS,

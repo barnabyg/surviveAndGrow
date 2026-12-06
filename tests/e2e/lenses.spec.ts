@@ -63,9 +63,10 @@ test('lens buttons sit above the map, and the country view is the one chosen fir
     'Approval',
     'Living standards',
     'Infrastructure',
+    'Threats',
   ]);
   await expect(lens(page, 'Country')).toHaveAttribute('aria-pressed', 'true');
-  for (const name of ['Food', 'Approval', 'Living standards', 'Infrastructure']) {
+  for (const name of ['Food', 'Approval', 'Living standards', 'Infrastructure', 'Threats']) {
     await expect(lens(page, name)).toHaveAttribute('aria-pressed', 'false');
   }
 

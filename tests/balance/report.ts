@@ -1,5 +1,6 @@
 import {
   formatIndex,
+  DEMANDS,
   formatMoney,
   formatPercent,
   regionName,
@@ -67,6 +68,35 @@ export function writeUp(
         spread(summary.prosperity, (permille) => formatIndex(permille)),
       ].join(' | ')} |`;
     }),
+    '',
+    '| Player | First-term coups | Restless quarters | Plotting quarters | Hostile quarters | Games with incidents | Incidents | Tax lost | Crossing quarters closed |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    ...rows.map(
+      ({ player, summary: s }) =>
+        `| ${[player, share(s.firstTermCoup, s.games), spread(s.threats.restless, String), spread(s.threats.plotting, String), spread(s.threats.hostile, String), share(s.metIncident, s.games), spread(s.threats.incidents, String), spread(s.threats.taxLost, formatMoney), spread(s.threats.crossingQuarters, String)].join(' | ')} |`,
+    ),
+    '',
+    '| Player | Farmers at end | Workers at end | Business at end | Army at end |',
+    '| --- | --- | --- | --- | --- |',
+    ...rows.map(
+      ({ player, summary: { threats: t } }) =>
+        `| ${[player, ...[t.farmers, t.workers, t.business, t.army].map((value) => spread(value, (n) => formatPercent(n, 1)))].join(' | ')} |`,
+    ),
+    '',
+    '| Player | Farmers demands | Workers demands | Business demands | Army demands |',
+    '| --- | --- | --- | --- | --- |',
+    ...rows.map(
+      ({ player, summary }) =>
+        `| ${[
+          player,
+          ...DEMANDS.map((type) => {
+            const d = summary.demands[type];
+            return `${d.put} / ${d.granted} / ${d.refused}`;
+          }),
+        ].join(' | ')} |`,
+    ),
+    '',
+    'Demand counts are totals put / granted / refused across the batch. A demand still open at the end counts only as put. Hostile quarters count any hostile neighbour once per quarter. Incidents count those lived through, with direct tax lost and the total quarters each crossing was closed. Army stages and hostility are measured at quarter end.',
     '',
     '| Player | Highest tier reached | Vote share at the last vote | Treasury at the end | Approval at the end |',
     '| --- | --- | --- | --- | --- |',

@@ -1,3 +1,4 @@
+import { movePushes, type StandingPush } from './standingPushes';
 import { clamp, PERMILLE_LIMITS, stepTowards, sum } from './arithmetic';
 import { balance } from './balance';
 import type { LeverBalance } from './balance/factions';
@@ -32,6 +33,7 @@ export interface FactionStanding {
    * How the faction stands with the government, in thousandths: neutral plus the effects
    * below, held between nothing and the whole.
    */
+  readonly pushes?: readonly Contribution[];
   readonly standing: number;
   readonly effects: FactionEffects;
 }
@@ -188,6 +190,7 @@ export function resolveFactions(
   was: FactionStandings,
   inputs: FactionInputs,
   homes: Homes,
+  incoming: readonly StandingPush[] = [],
 ): FactionsOutcome {
   const pace = balance.factions.adjustPermillePerQuarter;
   const moves = mapFactions((faction) => {
@@ -204,12 +207,15 @@ export function resolveFactions(
         contributions.push({ label: FACTION_LEVER_NAMES[lever], amount: drift });
       }
     }
-    const standing = standingFrom(effects);
+    const push = movePushes(before.pushes, incoming, faction, pace);
+    contributions.push(...push.changes);
+    moved += push.change;
+    const standing = standingFrom(effects, push.total);
     const change = standing - before.standing;
     // What the limits took back from the sum of the movements.
     if (change !== moved) contributions.push({ label: LIMIT_LABEL, amount: change - moved });
     return {
-      standing: { standing, effects },
+      standing: { standing, effects, ...(push.pushes.length ? { pushes: push.pushes } : {}) },
       figure: { value: standing, change, contributions },
       settles: standingFrom(settled),
     };
@@ -240,7 +246,10 @@ export function movedMost(
 export function standingCauses(faction: CivilFaction, held: FactionStanding): Contribution[] {
   const { neutralPermille } = balance.factions;
   const limited =
-    held.standing - neutralPermille - sum(FACTION_LEVERS.map((lever) => held.effects[lever]));
+    held.standing -
+    sum((held.pushes ?? []).map((p) => p.amount)) -
+    neutralPermille -
+    sum(FACTION_LEVERS.map((lever) => held.effects[lever]));
   return [
     { label: 'Neutral', amount: neutralPermille },
     ...FACTION_LEVERS.flatMap((lever): Contribution[] =>
@@ -248,6 +257,7 @@ export function standingCauses(faction: CivilFaction, held: FactionStanding): Co
         ? [{ label: FACTION_LEVER_NAMES[lever], amount: held.effects[lever] }]
         : [],
     ),
+    ...(held.pushes ?? []),
     ...(limited === 0 ? [] : [{ label: LIMIT_LABEL, amount: limited }]),
   ];
 }
@@ -374,8 +384,8 @@ function measureOf(
   }
 }
 
-function standingFrom(effects: FactionEffects): number {
-  let standing = balance.factions.neutralPermille;
+function standingFrom(effects: FactionEffects, push = 0): number {
+  let standing = balance.factions.neutralPermille + push;
   for (const lever of FACTION_LEVERS) standing += effects[lever];
   return clamp(standing, LIMITS.min, LIMITS.max);
 }

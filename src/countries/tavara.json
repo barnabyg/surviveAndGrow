@@ -1,5 +1,5 @@
 {
-  "formatVersion": 13,
+  "formatVersion": 14,
   "id": "tavara",
   "name": "Republic of Tavara",
   "map": {
@@ -687,6 +687,11 @@
     }
   ],
   "dilemmaLikelihood": {
+    "farmersDemand": 0.15,
+    "workersDemand": 0.15,
+    "businessDemand": 0.15,
+    "armyDemand": 0.15,
+
     "grainOffer": 0.35,
     "merchantOffer": 0.5,
     "emergencyWorks": 0.6,

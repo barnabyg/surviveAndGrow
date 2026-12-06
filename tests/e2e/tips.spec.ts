@@ -8,6 +8,7 @@ import {
   reports,
   startGame,
   tavaraWith,
+  tavaraUnderDefended,
 } from './app';
 
 const tipCard = (page: Page) => page.locator('.lessons__card', { hasText: 'First-time tip' });
@@ -45,6 +46,22 @@ async function seeTheDilemmaTipOnce(page: Page): Promise<void> {
   await next.getByRole('button', { name: 'Decide later' }).click();
   await expect(tipCard(page)).toHaveCount(0);
 }
+
+test('army, neighbour and incident tips wait while off and appear only once when enabled', async ({
+  page,
+}) => {
+  await startGame(page, { countryFile: tavaraUnderDefended(), seed: 196 });
+  await expect(tipCard(page)).toHaveCount(0);
+  await endQuarters(page, 1);
+  await expect(tipCard(page)).toHaveCount(0);
+  await tipsButton(page).click();
+  for (const title of ['Defence and the army', 'Neighbours and deterrence', 'Border incidents']) {
+    await expect(tipCard(page).getByRole('heading', { name: title })).toBeVisible();
+    await tipCard(page).getByRole('button', { name: 'Got it' }).click();
+  }
+  await endQuarters(page, 1);
+  await expect(tipCard(page)).toHaveCount(0);
+});
 
 test('a tip explains the first dilemma once, and not the next', async ({ page }) => {
   await startGame(page, { countryFile: quietButForTeachers(), tips: true });

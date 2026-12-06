@@ -1,5 +1,5 @@
 import tavaraFile from '../../src/countries/tavara.json';
-import { loadCountry, type Country } from '../../src/sim';
+import { DEMANDS, loadCountry, type Country } from '../../src/sim';
 import testlandFile from '../countries/testland.json';
 
 /**
@@ -183,13 +183,28 @@ export function testlandFormat12File(): unknown {
   return beforeFactions(testlandFile);
 }
 
+export function beforeDemands(file: unknown): unknown {
+  const copy = structuredClone(file) as {
+    formatVersion: number;
+    dilemmaLikelihood?: Record<string, number>;
+  };
+  for (const type of DEMANDS) delete copy.dilemmaLikelihood?.[type];
+  copy.formatVersion = 13;
+  return copy;
+}
+
+export function withoutDemands(country: Country): Country {
+  return loadCountry(beforeDemands(country.source));
+}
+
 /** A copy of a country file as format 12 could write it: no region has a faction mix. */
 export function beforeFactions(file: unknown): unknown {
-  const copy = structuredClone(file) as {
+  const copy = beforeDemands(file) as {
     formatVersion: number;
     regions: { factions?: unknown }[];
   };
   for (const region of copy.regions) delete region.factions;
+
   copy.formatVersion = 12;
   return copy;
 }

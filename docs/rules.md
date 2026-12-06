@@ -59,6 +59,23 @@ main figures from the balance values and fails if this file, [playing.md](playin
   prosperity over the whole game, and each term in turn with prosperity at its start and end. From
   it you can replay the same game or start a new one.
 
+## Learning the game
+
+**Tour** walks the screen in order. It points out national army loyalty and what Defence buys,
+the faction standings, the Threats lens and a neighbour whose intentions you can inspect.
+First-time tips explain a slipping army, a watchful or hostile neighbour, an announced incident
+and factions moving approval. Dismiss each once with **Got it**. **Tips off** silences them
+all. Turning tips back on lets them appear afresh.
+
+## The map and its lenses
+
+Country shows terrain. Food, Approval, Living standards and Infrastructure shade each region
+by the figure under its name. Infrastructure also marks missing links. Threats shades regions
+by the same loyalty marks that decide the army's stage. Loyal is plain, restless dotted and
+plotting striped vertically. As on Approval, diagonal hatching marks strikes and crossed
+hatching protests. Neighbours take the colour of their intention and keep their mark and word.
+The scale above the map gives the boundaries. The chosen lens follows each new quarter.
+
 ## Approval and unrest
 
 - Approval is the third vital sign. Each region has its own, and the national figure is their
@@ -71,6 +88,10 @@ main figures from the balance values and fails if this file, [playing.md](playin
   treasury tax. Below 30% it protests and produces 60% less. Both end when approval recovers.
 
 ## Factions
+
+- Answers to demands move standings at once. The effect fades towards zero each
+  quarter at the same pace as the ordinary drivers of that standing. The breakdown
+  names each demand while it lasts. An army demand moves loyalty in every region.
 
 - The factions are the game's own: farmers, workers, business and the army. A country file
   cannot add one. Farmers, workers and business each have one national standing with the
@@ -624,8 +645,13 @@ main figures from the balance values and fails if this file, [playing.md](playin
   loyalty is on course to fall below 30% and stay there. It ends the game, so it is listed
   however small the chance. Its line says where national army loyalty stands, how long the army
   has plotted, when it would take power, and what is spent on Defence against what the army
-  expects. Raising Defence in the budget takes it off the list as soon as the quarters ahead no
-  longer end in one. While a mine earns, a coup that only a slump in the world ore price would
+  expects. When unrest pulls loyalty down, the warning names the strikes or protests and any
+  known border incident whose blow to approval can be shown to have tipped one of those
+  regions into worse unrest. The forecast follows that blow as it fades. An incident already
+  over when the forecast starts is no longer recorded by name. If unrest would start the count
+  inside the forecast but the takeover lies beyond it, **Coup risk: plotting begins** gives the
+  likelihood of plotting. The coup still depends on how long the army stays there. Raising
+  Defence enough to avert both clears the warning. While a mine earns, a coup that only a slump in the world ore price would
   bring, through a treasury that cuts Defence with the rest of the budget, is listed as unlikely.
 - A neighbour turning hostile is listed, with how likely it is, for each neighbour not yet
   hostile that would be within the four quarters on your decisions as they are: because
@@ -668,12 +694,17 @@ main figures from the balance values and fails if this file, [playing.md](playin
 
 ## Dilemmas
 
+- Farmers, workers or business may make a demand below 45% standing. The army
+  may ask for housing when restless or plotting. Granting a demand raises the
+  asker's standing at another faction's expense. Refusal reverses who gains.
+  The same demand waits at least eight quarters before it can return.
+
 - Some quarters open with a dilemma: a neighbour offering grain, merchants wanting to buy from
   the reserve, a region in drought or flood asking for emergency works, strikers asking for talks,
   teachers demanding a pay rise, a donor offering a grant with conditions. The neighbour's grain
   is priced at the world grain price, and the merchants pay the world grain price, with no
   export margin, since they fetch the grain themselves. Each has two or three
-  options, and each option states everything it will do, in money, food and approval, before you
+  options, and each option states everything it will do, in money, food, approval and standings, before you
   choose. You can put the dilemma aside to look at the country, but the quarter cannot end until
   you choose, and you can change your choice until it does. An option the treasury or the reserve
   cannot cover is shown and cannot be chosen. The choice takes effect when the quarter ends, the

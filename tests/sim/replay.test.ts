@@ -13,7 +13,7 @@ import {
   type Decisions,
   type GameState,
 } from '../../src/sim';
-import { tavaraAsShipped, testlandAsShipped } from './countries';
+import { withoutDemands, tavaraAsShipped, testlandAsShipped } from './countries';
 import { answering, steward } from './playing';
 import { lavish } from '../budgets';
 
@@ -60,7 +60,9 @@ function fingerprint(
   country: () => Country,
   script: Script,
 ): { readonly hash: string; readonly summary: unknown } {
-  let state = createGame(country(), 2026);
+  // Preserve the pre-demand games byte for byte. New requests would change both
+  // the choices and which other dilemmas get a turn.
+  let state = createGame(withoutDemands(country()), 2026);
   const hash = createHash('sha256');
   const austere: number[] = [];
   for (let quarter = 0; quarter < 24 && state.outcome.status === 'playing'; quarter += 1) {

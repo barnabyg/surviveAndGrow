@@ -20,6 +20,7 @@ import {
 import testlandFile from '../countries/testland.json';
 import format11Save from '../saves/format-11.json';
 import format12Save from '../saves/format-12.json';
+import format18Save from '../saves/format-18.json';
 import format17Save from '../saves/format-17.json';
 import {
   bothCountries,
@@ -104,7 +105,7 @@ describe.each(bothCountries)('saving a game in %s', (_name, country) => {
 
     const save = saveGame(game, null);
 
-    expect(save.formatVersion).toBe(17);
+    expect(save.formatVersion).toBe(18);
     expect(save.country.id).toBe(country().id);
     expect(save.country.formatVersion).toBe(country().formatVersion);
     expect(save.seed).toBe(2026);
@@ -266,7 +267,7 @@ describe('a game on a country that starts in debt', () => {
 
     const resumed = loadSave(save);
     expect(resumed).toEqual({ game: state, report });
-    expect(resumed.game.country.formatVersion).toBe(13);
+    expect(resumed.game.country.formatVersion).toBe(14);
     expect(resumed.game.country.start.loans).toEqual(start.country.start.loans);
     expect(resumed.game.debts.map((debt) => debt.number)).toEqual([1, 2]);
     expect(advanceQuarter(resumed.game, steward(resumed.game))).toEqual(
@@ -334,8 +335,8 @@ describe.each(bothCountries)('a save of a game in %s is refused', (_name, countr
   it('when it was written by a newer release', () => {
     const { save } = midGameSave(country);
 
-    expect(refusal(withValue(save, ['formatVersion'], 18))).toBe(
-      'The saved game was written by a newer release of the game (save format 18; this release reads format 17). Open it with that release.',
+    expect(refusal(withValue(save, ['formatVersion'], 19))).toBe(
+      'The saved game was written by a newer release of the game (save format 19; this release reads format 18). Open it with that release.',
     );
   });
 
@@ -350,8 +351,8 @@ describe.each(bothCountries)('a save of a game in %s is refused', (_name, countr
   it('when the country it carries will not load', () => {
     const { save } = midGameSave(country);
 
-    expect(refusal(withValue(save, ['country', 'file', 'formatVersion'], 14))).toBe(
-      'The saved game’s country cannot be loaded, so the game cannot be opened. formatVersion is 14, but this game reads versions 1 to 13.',
+    expect(refusal(withValue(save, ['country', 'file', 'formatVersion'], 15))).toBe(
+      'The saved game’s country cannot be loaded, so the game cannot be opened. formatVersion is 15, but this game reads versions 1 to 14.',
     );
     expect(refusal(without(save, ['country', 'file']))).toMatch(/country cannot be loaded/);
     expect(refusal(without(save, ['country']))).toBe(
@@ -794,15 +795,29 @@ describe('the save kept from save format 17', () => {
       /^The saved game is damaged and cannot be opened: report\.approval\.contributions\[\d+\]\.parts\[0\]\.amount/,
     );
   });
+});
+describe('the save kept from save format 18', () => {
+  it('rejects impossible or duplicate demand causes and conflicting national army pushes', () => {
+    const workers = ['state', 'factions', 'workers', 'pushes'];
+    const army = ['state', 'regions', 0, 'armyPushes'];
+    const push = { label: 'Army housing', amount: 100 };
+    expect(refusal(withValue(format18Save, [...workers, 0, 'label'], 'Import duties'))).toMatch(
+      /demand/,
+    );
+    expect(refusal(withValue(format18Save, [...army, 0, 'label'], 'Paid leave'))).toMatch(/demand/);
+    expect(refusal(withValue(format18Save, workers, [push, push]))).toMatch(/twice/);
+    expect(refusal(withValue(format18Save, [...army, 0, 'amount'], 90))).toMatch(/same/);
+    expect(refusal(without(format18Save, army))).toMatch(/same/);
+  });
 
-  // This holds for as long as format 17 is the current format: saving must write exactly
+  // This holds for as long as format 18 is the current format: saving must write exactly
   // what the kept save holds. If it fails, what a save holds has changed, which needs a new
   // format version and a migration, and then this check moves to the newer kept save.
   it('is exactly what the game still writes', () => {
-    expect(SAVE_FORMAT_VERSION).toBe(17);
-    const { game, report } = loadSave(format17Save);
+    expect(SAVE_FORMAT_VERSION).toBe(18);
+    const { game, report } = loadSave(format18Save);
 
-    expect(stored(saveGame(game, report))).toEqual(format17Save);
+    expect(stored(saveGame(game, report))).toEqual(format18Save);
   });
 });
 

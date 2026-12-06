@@ -553,6 +553,16 @@ function approvalFrom(effects: ApprovalEffects, expectations: number): number {
   );
 }
 
+// Recompute the stage with a different total for passing events. Use the
+// underlying drivers because the displayed approval may already be clamped.
+export function unrestWithEvents(
+  region: RegionState,
+  events: number,
+  expectations: number,
+): Unrest {
+  return unrestAt(approvalFrom({ ...region.approvalEffects, events }, expectations));
+}
+
 function unrestAt(approval: number): Unrest {
   const { strikes, protests } = balance.unrest;
   if (approval < protests.belowPermille) return 'protests';

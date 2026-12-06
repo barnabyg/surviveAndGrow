@@ -17,6 +17,43 @@ import { tavaraAsShipped, withChances } from './countries';
 import { steward } from './playing';
 import { gameResult } from './results';
 
+it('reports quarters under threat, losses and the closing standings', () => {
+  const result = playGame(withChances(tavaraFile, { dilemmas: { armyDemand: 1 } }), 1, (game) => ({
+    ...steward(game),
+    budget: { ...game.budget, spending: { ...game.budget.spending, defence: 0 } },
+    dilemmaChoice: game.dilemma ? 'refuse' : null,
+  }));
+  expect(result.ending).toBe('coup');
+  expect(result.threats.plotting).toBeGreaterThan(0);
+  expect(result.demands.armyDemand.refused).toBeGreaterThan(0);
+  const summary = summarise([result]);
+  const report = writeUp(tavaraAsShipped(), '1', 4, [{ player: 'Idle', summary }]);
+  expect(report).toContain('Tax lost');
+  expect(report).toContain('Army demands');
+  expect(report).toContain('Workers at end');
+});
+it('distinguishes incident exposure, costs, unanswered demands and end standings across games', () => {
+  const first = gameResult(1);
+  const second = gameResult(2, {
+    threats: {
+      ...first.threats,
+      hostile: 6,
+      incidents: 2,
+      taxLost: 40,
+      crossingQuarters: 3,
+      workers: 380,
+    },
+    demands: { ...first.demands, workersDemand: { put: 3, granted: 1, refused: 1 } },
+  });
+  const summary = summarise([first, second]);
+  expect(summary.metIncident).toBe(1);
+  expect(summary.threats.taxLost).toEqual({ min: 0, median: 20, max: 40 });
+  const report = writeUp(tavaraAsShipped(), '1-2', 4, [{ player: 'Builder', summary }]);
+  expect(report).toContain('0 / 3 / 6 | 50.0% | 0 / 1 / 2');
+  expect(report).toContain('38.0% / 44.0% / 50.0%');
+  expect(report).toContain('| Builder | 0 / 0 / 0 | 3 / 1 / 1 |');
+});
+
 /** Tavara with a treasury that pays for anything, and no drought, flood, dilemma or shock. */
 function richTavara(): Country {
   const copy = structuredClone(tavaraFile) as { start: { treasury: number } };

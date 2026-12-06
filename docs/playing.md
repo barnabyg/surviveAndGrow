@@ -109,19 +109,22 @@ drought or a flood does not starve a region first.
 
 ## A play-through
 
-To play the game as Phase 5 leaves it, from the start on a seed the balance run knows well, run
-this in the repository's folder:
+To replay Phase 6 on the same seed as the examples below, run this command in the repository root.
 
 ```powershell
 npm.cmd run dev -- --open '/?seed=1'
 ```
 
-This starts the game at http://localhost:41730/?seed=1 and opens it in your browser. On seed 1
-the scripted chain builder, which never trades, loses its first vote with 49.3%; the timing
+The browser opens [Tavara on seed 1](http://localhost:41730/?seed=1). If you already
+have a save, choose a new game. Ending its first quarter replaces your previous save.
+
+The scripted chain builder, which never trades, loses its first vote with 49.3%. The timing
 trader, which builds the same sites in the same order and trades grain besides, wins in quarter
 30, in the third year of its second term. The improver, which builds the same sites and
 researches the technologies that improve them, wins its first two votes and loses its third.
-Try to win the way the timing trader does:
+To follow the timing trader, leave Defence at its starting allocation. Use the Threats
+lens to see where a hostile neighbour could close a crossing. If you take a different
+course and a faction makes a demand, check both standings before you answer.
 
 1. Build as the chain builder does: the Korr Falls power station and its lines first, then
    Saltmouth port, the trunk road and the Korrgate mine, each once the treasury holds its cost.
@@ -136,12 +139,12 @@ Try to win the way the timing trader does:
 4. Once the port is in use it carries far more grain, after the mine's ore: sell the surplus after
    each harvest, and buy back if a drought takes the reserve below its safe level.
 
-Expected: the trade panel shows the price, its trend and forecast, what the links carry and what
-is free; a sale's income and an import's cost appear in the treasury's breakdown; the failed
-harvests abroad are listed under the grain price from their announcement to their end. Over
-the 400 games of Phase 5's confirmation run on Tavara, the timing trader wins in quarter 32 in
-the middle of its games, against the chain builder's 38
-([balance/phase-5.md](balance/phase-5.md)).
+Check the trade panel for the price forecast and spare capacity. The treasury breakdown
+shows what each sale earned or each import cost. Failed harvests abroad appear under the
+grain price from their announcement until the shock ends. In the
+[Phase 6 confirmation run](balance/phase-6.md), the median winning quarter on Tavara
+was 32 for the timing trader and 39 for the chain builder. These medians count only
+the games each player won.
 
 The figures this section states for seed 1 are checked by tests that play the same player on
 the same seed: the announcement and the trades of steps 2 and 3 in

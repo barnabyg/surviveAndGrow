@@ -30,6 +30,11 @@ export const TOUR_STEPS: readonly TourStep[] = [
     text: 'The treasury, debt, credit rating, food reserve, approval, army loyalty, prosperity against its target and the time to the next election, always in view. Click a figure to see what moved it. The short lines beside them are the last eight quarters.',
   },
   {
+    target: 'army',
+    title: 'Defence and army loyalty',
+    text: 'Open Army loyalty to see what the army expects you to spend on Defence. Too little spending or unrest in a region lowers loyalty. If national loyalty stays at plotting until the count runs out, a coup ends the game.',
+  },
+  {
     target: 'end-quarter',
     title: 'End the quarter',
     text: 'One turn is one quarter, and a term is 20 quarters to an election. Once your decisions are set, end the quarter: events fire, the country moves on, and a report says what changed and why.',
@@ -62,7 +67,17 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     target: 'lenses',
     title: 'Lenses',
-    text: 'Choose what the map shows: the country as it looks, or each region coloured by its food situation, approval, living standard or infrastructure. The infrastructure lens marks every link missing from a chain.',
+    text: 'Choose what the map shows: the country as it looks, or each region coloured by its food situation, approval, living standard, infrastructure or army loyalty. The infrastructure lens marks every link missing from a chain.',
+  },
+  {
+    target: 'threats',
+    title: 'Threats lens',
+    text: 'Choose Threats to see army loyalty in each region. Dots mark a restless army and bars a plotting one. Diagonal hatching marks strikes and crossed hatching protests. Neighbour colours show intentions.',
+  },
+  {
+    target: 'neighbour',
+    title: 'Neighbours',
+    text: 'Select a neighbour to see how much deterrence keeps it peaceful. Defence builds deterrence gradually. As the country prospers, a watchful neighbour can turn hostile and announce a border incident. That can close crossings and lower output and approval along the border.',
   },
   {
     target: 'map',

@@ -56,7 +56,7 @@ say what it starts by spending on Defence, which holds its army loyal or does no
 each neighbour an ambition, which Defence must deter as the country prospers. Where a
 neighbour's border incidents fall is worked out from the map: the crossings that lead to it and
 the regions that face it. It can give each region its faction mix, the share of its people who
-are farmers, workers and business, which decides whose standing moves approval there.
+are farmers, workers and business, which decides whose standing moves approval there. A country can also set how often each faction puts a demand to the government.
 
 ## Check it
 
@@ -135,14 +135,20 @@ simulation tests. The games are shared out among worker processes at below-norma
 processors by default; 300 seeds of every player take a few minutes. How large a balance ticket's
 runs should be is in [docs/agents/balance-tickets.md](docs/agents/balance-tickets.md).
 
-Eleven players are what the balance is judged by: one that does nothing, one that spends
+Fifteen players are what the balance is judged by: one that does nothing, one that spends
 everything on popularity, one that plays sensibly but builds no large site, one that builds
 power and the mine's chain and saves up for each site, one that builds the same sites but
 borrows for them within limits of its own, one that borrows recklessly, one that plays as the
 chain builder does and trades grain with timing, one that relies on the mine alone and never
 trades, and three that play as the chain builder does and also research or survey: one that
 researches the improvements to the sites it has built, one that chases the sites research
-unlocks, and one that surveys early and builds what it finds. They are in `tests/balance/players.ts`, with a handful of one-lever players that probe
+unlocks, and one that surveys early and builds what it finds. These players keep their country's starting Defence allocation. Four more build the chain while
+testing threats. No defence spends nothing there. Loyal army buys the least spending that
+settles loyalty above the danger marks. Deterrence also prepares for hostility one tier ahead.
+Workers first keeps starting Defence and grants only workers' demands. The report counts
+demands by faction, closing standings, coups, hostile quarters and the tax and crossings
+lost to incidents. The simulation exposes `revenueOf` to compare tax with and without incidents.
+The players are in `tests/balance/players.ts`, with a handful of one-lever players that probe
 for a trick that wins on its own, two that build only part of the chain, one that borrows all it
 can to build everything at once, a trader blind to world price shocks, a borrower wary of ore
 gluts and an unlocker that holds off whatever would rule a locked site out.
@@ -151,8 +157,9 @@ The runs the values were tuned to, with their seeds, the values changed and what
 recorded in [docs/balance/phase-1.md](docs/balance/phase-1.md) for Phase 1,
 [docs/balance/phase-2.md](docs/balance/phase-2.md) for Phase 2,
 [docs/balance/phase-3.md](docs/balance/phase-3.md) for Phase 3,
-[docs/balance/phase-4.md](docs/balance/phase-4.md) for Phase 4 and
-[docs/balance/phase-5.md](docs/balance/phase-5.md) for Phase 5.
+[docs/balance/phase-4.md](docs/balance/phase-4.md) for Phase 4,
+[docs/balance/phase-5.md](docs/balance/phase-5.md) for Phase 5 and
+[docs/balance/phase-6.md](docs/balance/phase-6.md) for Phase 6.
 
 Set these before the command to change the run:
 
@@ -160,7 +167,7 @@ Set these before the command to change the run:
 | --- | --- | --- |
 | `BALANCE_SEEDS` | The seeds to play, as `from-to` | `1-300` |
 | `BALANCE_COUNTRY` | `tavara`, `testland` or `both` | `both` |
-| `BALANCE_PLAYERS` | `all` adds the one-lever and partial players; or the players' names, separated by commas | the eleven |
+| `BALANCE_PLAYERS` | `all` adds the one-lever and partial players; or the players' names, separated by commas | the fifteen |
 | `BALANCE_TERMS` | The most terms each game is played for | `4` |
 | `BALANCE_SHOCKS` | `none` plays the same games without world price shocks | `shipped` |
 | `BALANCE_WORKERS` | How many games are played at once, each at below-normal priority | half the processors |
