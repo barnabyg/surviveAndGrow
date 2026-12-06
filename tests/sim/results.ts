@@ -1,5 +1,5 @@
 // A game's result as the balance batch records it, for the tests of what a batch comes to.
-import type { GameResult } from '../balance/batch';
+import { byDemand, type GameResult } from '../balance/batch';
 
 /**
  * The result of a game still in office after four quiet terms, with the figures given in
@@ -8,6 +8,19 @@ import type { GameResult } from '../balance/batch';
 export function gameResult(seed: number, figures: Partial<GameResult> = {}): GameResult {
   return {
     seed,
+    demands: byDemand(() => ({ put: 0, granted: 0, refused: 0 })),
+    threats: {
+      restless: 0,
+      plotting: 0,
+      hostile: 0,
+      incidents: 0,
+      taxLost: 0,
+      crossingQuarters: 0,
+      farmers: 500,
+      workers: 500,
+      business: 500,
+      army: 500,
+    },
     ending: 'inOffice',
     regionId: null,
     quarters: 80,

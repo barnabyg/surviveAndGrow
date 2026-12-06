@@ -1,5 +1,9 @@
 import {
   approvalStatus,
+  armyLoyaltyStatus,
+  deterrenceStatus,
+  TIERS,
+  DEMANDS,
   bondOffers,
   borrowingBarred,
   budgetLimits,
@@ -152,7 +156,10 @@ const doesNothing: Decide = (game) => ({
  */
 const popularity: Decide = (game) => {
   const { taxRatePercent, spending } = budgetLimits;
-  const lowTax: Budget = budgetOf({ taxRatePercent: taxRatePercent.min });
+  const lowTax: Budget = budgetOf({
+    taxRatePercent: taxRatePercent.min,
+    spending: { defence: game.country.start.budget.spending.defence },
+  });
   // Everything in the treasury once this quarter's tax is in, shared between the three.
   const available = previewAllowed(game, { budget: lowTax }).treasury.min;
   const share = Math.min(spending.max, stepped(Math.floor(available / 3)));
@@ -214,6 +221,8 @@ function builder(order: readonly SiteType[], lending: Lending = savesUp): Decide
  * research and surveys are for the players that study.
  */
 interface Pursuits {
+  readonly defence?: (game: GameState) => Money;
+  readonly workersFirst?: boolean;
   /** The sites it means to build, by id, in the order it builds them. */
   readonly sites: (game: GameState) => readonly string[];
   /**
@@ -359,10 +368,20 @@ function steward(game: GameState, pursuits: Pursuits, lending: Lending): Decisio
 
   // Relief goes to the hungry region furthest gone, and is paid for only when one is.
   const reliefRegionId = hungriest(game);
-  let budget = withRelief(game, usualServices(game), reliefRegionId);
+  const start = spend(
+    usualServices(game),
+    'defence',
+    pursuits.defence?.(game) ?? game.country.start.budget.spending.defence,
+  );
+  let budget = withRelief(game, start, reliefRegionId);
   budget = withGrowingFarms(game, budget);
 
-  const dilemmaChoice = answer(game, (option) => judge(game, option, campaigning));
+  const dilemmaChoice =
+    pursuits.workersFirst && DEMANDS.some((type) => type === game.dilemma?.type)
+      ? game.dilemma?.type === 'workersDemand'
+        ? 'grant'
+        : 'refuse'
+      : answer(game, (option) => judge(game, option, campaigning));
   const choices = { reliefRegionId, dilemmaChoice };
 
   if (campaigning) {
@@ -1043,6 +1062,30 @@ function trading(game: GameState, heedsShocks: boolean): Decisions {
   return trade.length > 0 ? { ...decisions, trade } : decisions;
 }
 
+// Buy the least whole slider setting that meets the goal, before choosing tax,
+// relief and campaign spending. The deterrence player plans one tier ahead.
+function defenceFor(game: GameState, ahead: boolean): Money {
+  const tier = TIERS[TIERS.indexOf(game.tier) + 1] ?? game.tier;
+  const { step, max } = budgetLimits.spending;
+  for (let amount = 0; amount < max; amount += step) {
+    const budget = spend(game.budget, 'defence', amount);
+    if (armyLoyaltyStatus(game, budget).settlesStage !== 'loyal') continue;
+    if (
+      !ahead ||
+      deterrenceStatus({ ...game, tier }, budget).neighbours.every(
+        (n) => n.settlesIntention !== 'hostile',
+      )
+    )
+      return amount;
+  }
+  return max;
+}
+
+function governing(policy: Pick<Pursuits, 'defence' | 'workersFirst'>): Decide {
+  const sites = ofTypes([...CHAIN, ...SMALL_SITES]);
+  return (game) => steward(game, { sites, ...policy }, savesUp);
+}
+
 export const SCRIPTED_PLAYERS: readonly ScriptedPlayer[] = [
   {
     name: 'Does nothing',
@@ -1051,19 +1094,19 @@ export const SCRIPTED_PLAYERS: readonly ScriptedPlayer[] = [
   },
   {
     name: 'Popularity',
-    manner: 'Lowest tax, everything on health, education and security, nothing else.',
+    manner: 'Lowest tax, starting Defence and everything else on health, education and security.',
     decide: popularity,
   },
   {
     name: 'Sensible',
     manner:
-      'Balances the budget, relieves hunger, builds small sites early, and spends its savings before the vote. Builds no large sites.',
+      'Balances the budget, relieves hunger, builds small sites early, and spends its savings before the vote. Builds no large sites. Keeps starting Defence.',
     decide: sensible,
   },
   {
     name: 'Chain builder',
     manner:
-      'Plays as the sensible player does, and goes on to build power and the mine with its road and port.',
+      'Plays as the sensible player does, and goes on to build power and the mine with its road and port. Keeps starting Defence.',
     decide: chainBuilder,
   },
   {
@@ -1075,7 +1118,7 @@ export const SCRIPTED_PLAYERS: readonly ScriptedPlayer[] = [
   {
     name: 'Reckless borrower',
     manner:
-      'Borrows all the lenders allow, builds whatever that pays for, spends the rest on approval and leaves the repayments to the treasury.',
+      'Borrows all the lenders allow, builds whatever that pays for, spends the rest on approval and leaves the repayments to the treasury. Keeps starting Defence.',
     decide: recklessBorrower,
   },
   {
@@ -1107,6 +1150,27 @@ export const SCRIPTED_PLAYERS: readonly ScriptedPlayer[] = [
     manner:
       'Plays as the chain builder does, but first surveys every region where ore may lie, and builds the road and mine of each deposit found once its other large sites are built.',
     decide: prospector,
+  },
+  {
+    name: 'No defence',
+    manner: 'Builds the chain with nothing for Defence.',
+    decide: governing({ defence: () => 0 }),
+  },
+  {
+    name: 'Loyal army',
+    manner: 'Builds the chain and spends just enough to settle the army at loyal.',
+    decide: governing({ defence: (g) => defenceFor(g, false) }),
+  },
+  {
+    name: 'Deterrence',
+    manner: 'Builds the chain, keeps the army loyal and budgets against hostility one tier ahead.',
+    decide: governing({ defence: (g) => defenceFor(g, true) }),
+  },
+  {
+    name: 'Workers first',
+    manner:
+      'Builds the chain, grants workers every demand and refuses the other factions. Keeps starting Defence.',
+    decide: governing({ workersFirst: true }),
   },
 ];
 

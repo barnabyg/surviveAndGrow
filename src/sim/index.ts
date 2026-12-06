@@ -45,7 +45,7 @@ export {
   type ArmyLoyaltyStatus,
   type RegionArmyLoyalty,
 } from './army';
-export { type Budget } from './budget';
+export { revenueOf, type Budget } from './budget';
 export { missedPaymentMeans } from './bailout';
 export {
   austerityStatus,

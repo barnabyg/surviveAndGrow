@@ -1,5 +1,12 @@
 import {
   advanceQuarter,
+  armyStageAt,
+  nationalLoyalty,
+  intentionIn,
+  borderIncidentStatuses,
+  quarterNumber,
+  revenueOf,
+  DEMANDS,
   approvalStatus,
   createGame,
   debtStatus,
@@ -24,6 +31,29 @@ import {
 } from '../../src/sim';
 import { withinRules } from './players';
 
+type Demand = (typeof DEMANDS)[number];
+interface Answers {
+  put: number;
+  granted: number;
+  refused: number;
+}
+export function byDemand<T>(value: (type: Demand) => T): Record<Demand, T> {
+  return Object.fromEntries(DEMANDS.map((type) => [type, value(type)])) as Record<Demand, T>;
+}
+export const THREAT_FIGURES = [
+  'restless',
+  'plotting',
+  'hostile',
+  'incidents',
+  'taxLost',
+  'crossingQuarters',
+  'farmers',
+  'workers',
+  'business',
+  'army',
+] as const;
+type ThreatFigure = (typeof THREAT_FIGURES)[number];
+
 /** A scripted player: what it decides for the quarter, given the game as it stands. */
 export type Decide = (game: GameState) => Decisions;
 
@@ -39,6 +69,8 @@ export const DEFAULT_TERMS = 4;
  * win on prosperity; `inOffice` is a game still being played when its terms were up.
  */
 export interface GameResult {
+  readonly threats: Record<ThreatFigure, number>;
+  readonly demands: Record<Demand, Answers>;
   readonly seed: number;
   readonly ending: 'won' | 'inOffice' | 'lostElection' | 'famine' | 'coup';
   /** The region whose famine brought the state down, or null when it did not. */
@@ -183,6 +215,14 @@ export function playGame(
   let game = createGame(country, seed);
   const { termQuarters } = electionStatus(game);
   const limit = terms * termQuarters;
+  const threats = {
+    restless: 0,
+    plotting: 0,
+    hostile: 0,
+    incidents: 0,
+    taxLost: 0,
+    crossingQuarters: 0,
+  };
   let quarters = 0;
   let voteShare: number | null = null;
   let peakTier = game.tier;
@@ -210,7 +250,23 @@ export function playGame(
     traded.exported -= partOf(result.report.food, sold);
     traded.tradeIncome += partOf(result.report.treasury, sold);
     traded.tradeSpending -= partOf(result.report.treasury, bought);
+    // Charge the quarter actually played. Comparing all incidents together avoids
+    // double counting lost taxes on a border shared by two neighbours.
+    const active = borderIncidentStatuses(game).filter((i) => i.inForce);
+    if (active.length) {
+      threats.taxLost +=
+        revenueOf({ ...game, borderIncidents: [] }, decisions.budget) -
+        revenueOf(game, decisions.budget);
+      threats.crossingQuarters += active.reduce((n, i) => n + i.crossings.length, 0);
+      threats.incidents += active.filter(
+        (i) => quarterNumber(i.begins) === quarterNumber(game.date),
+      ).length;
+    }
     game = result.state;
+    const stage = armyStageAt(nationalLoyalty(game.regions));
+    if (stage !== 'loyal') threats[stage]++;
+    if (country.map.neighbours.some((n) => intentionIn(game, n.id) === 'hostile'))
+      threats.hostile++;
     meeting(game, met);
     quarters += 1;
     for (const technology of knownTechnologies(game.projects))
@@ -221,7 +277,23 @@ export function playGame(
     peakDebtBurden = Math.max(peakDebtBurden, debtStatus(game).burden);
   }
   const { outcome } = game;
+  const demands = byDemand((type) => {
+    const answered = game.dilemmasAnswered.filter((a) => a.type === type);
+    return {
+      put: answered.length + Number(game.dilemma?.type === type),
+      granted: answered.filter((a) => a.optionId === 'grant').length,
+      refused: answered.filter((a) => a.optionId === 'refuse').length,
+    };
+  });
   const figures = {
+    demands,
+    threats: {
+      ...threats,
+      farmers: game.factions.farmers.standing,
+      workers: game.factions.workers.standing,
+      business: game.factions.business.standing,
+      army: nationalLoyalty(game.regions),
+    },
     seed,
     quarters,
     terms: Math.max(1, Math.ceil(quarters / termQuarters)),
@@ -264,6 +336,10 @@ export interface Spread {
 
 /** What a batch of games came to. */
 export interface Summary {
+  readonly threats: Record<ThreatFigure, Spread>;
+  readonly demands: Record<Demand, Answers>;
+  readonly metIncident: number;
+  readonly firstTermCoup: number;
   readonly games: number;
   readonly won: number;
   readonly inOffice: number;
@@ -364,6 +440,21 @@ export function summarise(results: readonly GameResult[]): Summary {
   /** For each game, the quarters in which its technologies became known. */
   const known = results.map((result) => Object.values(result.technologies));
   return {
+    threats: Object.fromEntries(
+      THREAT_FIGURES.map((key) => [key, spreadOf(results.map((r) => r.threats[key])) ?? zero]),
+    ) as Record<ThreatFigure, Spread>,
+    demands: byDemand((type) =>
+      results.reduce(
+        (total, r) => ({
+          put: total.put + r.demands[type].put,
+          granted: total.granted + r.demands[type].granted,
+          refused: total.refused + r.demands[type].refused,
+        }),
+        { put: 0, granted: 0, refused: 0 },
+      ),
+    ),
+    metIncident: results.filter((r) => r.threats.incidents > 0).length,
+    firstTermCoup: results.filter((r) => r.ending === 'coup' && r.terms === 1).length,
     games: results.length,
     won: count('won'),
     inOffice: count('inOffice'),
