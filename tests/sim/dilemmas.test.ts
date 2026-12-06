@@ -6,6 +6,7 @@ import {
   DILEMMA_TYPES,
   loadCountry,
   nationalApproval,
+  nationalLoyalty,
   pendingDilemma,
   previewQuarter,
   risksAhead,
@@ -110,6 +111,20 @@ const region = (game: GameState, regionId: string) => {
 };
 
 describe.each(countries)('a dilemma in $name', ({ file, dry }) => {
+  // The Phase 6 balance target concerns each refusal's cost. A batch may
+  // never choose a particular refusal, so measure it against a matched game.
+  it.each(['farmers', 'workers', 'business', 'army'] as const)(
+    'refusing %s costs the asker standing',
+    (faction) => {
+      const { game, control } = reach(`${faction}Demand`, file, dry);
+      const refused = advanceQuarter(game, { budget: game.budget, dilemmaChoice: 'refuse' }).state;
+      const plain = advanceQuarter(control, { budget: control.budget }).state;
+      const standing = (state: GameState) =>
+        faction === 'army' ? nationalLoyalty(state.regions) : state.factions[faction].standing;
+      expect(standing(refused)).toBe(standing(plain) - 60);
+    },
+  );
+
   it('granting the workers’ demand pleases workers at the expense of business, then fades', () => {
     const { game } = reach('workersDemand', file, dry);
     const answer = (dilemmaChoice: string) =>
