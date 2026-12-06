@@ -368,11 +368,11 @@ function steward(game: GameState, pursuits: Pursuits, lending: Lending): Decisio
 
   // Relief goes to the hungry region furthest gone, and is paid for only when one is.
   const reliefRegionId = hungriest(game);
-  const start = spend(
-    usualServices(game),
-    'defence',
-    pursuits.defence?.(game) ?? game.country.start.budget.spending.defence,
-  );
+  // Keep the allocation in force unless this player changes it. Normally
+  // that is starting Defence. A controlled game can hold it higher or lower,
+  // and tax and building plans must allow for what will actually be spent.
+  const usual = usualServices(game);
+  const start = pursuits.defence ? spend(usual, 'defence', pursuits.defence(game)) : usual;
   let budget = withRelief(game, start, reliefRegionId);
   budget = withGrowingFarms(game, budget);
 
