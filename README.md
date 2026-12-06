@@ -203,3 +203,7 @@ kept save for a new format.
 Both test suites run in parallel. They stop at the first failure in continuous integration and
 report every failure locally.
 Each browser test has storage of its own, so one test's saved game never reaches another.
+
+## Shared project hygiene
+
+Codex and Claude Code share the [review policy](.hygiene/config.json). Only the registered clone runs automatic reviews. Keep one publishing clone per repository. After five qualifying closures, the next startup or resume can launch an audit. Use the shared project-hygiene runner with `status` to inspect pending work.
