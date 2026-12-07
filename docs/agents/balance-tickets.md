@@ -44,14 +44,12 @@ each change in the attempt log.
 
 ## Running
 
-- Run every balance run through the machine-wide lock, in the background, with a timeout:
-
-  ```bash
-  pwsh -NoProfile -File ~/.claude/scripts/run-exclusive.ps1 -TimeoutSec 3600 npm run balance </dev/null >balance.log 2>&1
-  ```
-
-  Set the `BALANCE_*` variables before the call. The workers already run at below-normal priority
-  on half the processors; do not raise `BALANCE_WORKERS` above that.
+- Follow the [Windows setup and single-seed smoke check](../../README.md#balance-it).
+  For every batch set the variables for the run above, then from the root in PowerShell 7 run
+  `pwsh -NoProfile -File ./scripts/balance.ps1`. This starts a logged background run with a
+  machine-wide lock and a three-hour timeout. Check both logs for success.
+  The workers already run at below-normal priority
+  on half the processors. Do not raise `BALANCE_WORKERS` above that.
 - Never run two balance runs at once, from one session or from parallel ones.
 - The report depends only on the country, players, seeds and values, so a run whose inputs have
   not changed does not need running again. Keep its tables rather than replaying it.

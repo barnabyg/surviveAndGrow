@@ -116,11 +116,23 @@ Gates that do not apply:
 
 ## Balance it
 
-```powershell
-npm run balance
+On Windows with Node 24 or later, run this from the repository root in a fresh PowerShell 7 shell.
+
+`powershell
+npm.cmd ci && pwsh -NoProfile -File ./scripts/balance.ps1 -Smoke
 ```
 
-This plays scripted players through whole games with no screen, on the countries as they ship,
+The launcher prints a background process ID and separate output and error log paths. Check the
+logs for completion. Expect a passing test and `balance-results-smoke.md` for Tavara, seed 1,
+Does nothing. The smoke settings apply only to that process. No external helper is needed.
+
+For a batch, install dependencies once, set the variables below according to the
+[run sizes and attempt limits](docs/agents/balance-tickets.md), then omit `-Smoke`.
+The launcher refuses overlapping runs across Windows worktrees. Retry after the active run
+finishes. After three hours it stops the process tree. Use `-TimeoutSec` to allow more time
+for slow machines. Check the current logs before trusting an existing report.
+
+A batch plays scripted players through whole games with no screen, on the countries as they ship,
 for up to four terms each, and reports how often each wins on prosperity, how often it is still in
 office when its terms are up, and what the others lose to: the vote, by term, famine, by
 region, or a coup. It also gives the terms served, the quarter of each win, and the prosperity and tier each
@@ -174,7 +186,7 @@ Set these before the command to change the run:
 | `BALANCE_OUT` | Where the tables are written | `balance-results.md` |
 
 ```powershell
-$env:BALANCE_SEEDS = '1001-2200'; $env:BALANCE_PLAYERS = 'all'; npm run balance
+pwsh -NoProfile -File ./scripts/balance.ps1
 ```
 
 ## How the code is laid out
